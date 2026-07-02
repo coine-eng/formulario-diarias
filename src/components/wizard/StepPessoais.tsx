@@ -25,7 +25,7 @@ export function StepPessoais() {
         <FormField
           label="Nome de identificação"
           required
-          placeholder="Nome social / de guerra"
+          placeholder="Nome de Guerra"
           {...register("nomeIdentificacao")}
           error={errors.nomeIdentificacao?.message}
         />
@@ -99,7 +99,7 @@ export function StepPessoais() {
         />
         <FormField
           label="Nome do pai"
-          hint="Opcional"
+          required
           {...register("nomePai")}
           error={errors.nomePai?.message}
         />
