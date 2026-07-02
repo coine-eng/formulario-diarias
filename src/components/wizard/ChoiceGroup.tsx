@@ -27,11 +27,22 @@ export function ChoiceGroup<T extends string>({
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
           const active = value === opt;
+          const isFeminino = active && opt === "FEMININO";
           return (
             <button
               type="button"
               key={opt}
               onClick={() => onChange(opt)}
+              style={
+                isFeminino
+                  ? {
+                      backgroundColor: "#FF1D8D",
+                      borderColor: "#FF1D8D",
+                      color: "#fff",
+                      boxShadow: "0 8px 24px -10px #FF1D8D",
+                    }
+                  : undefined
+              }
               className={cn(
                 "rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wide transition",
                 active

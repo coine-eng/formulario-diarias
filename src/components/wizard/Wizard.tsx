@@ -151,7 +151,16 @@ export function Wizard() {
 
   return (
     <FormProvider {...methods}>
-      <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:flex-row lg:p-8">
+      <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-4 p-4 sm:p-6 lg:p-8">
+        <div className="w-full overflow-x-auto">
+          <p
+            className="diopi-heading whitespace-nowrap text-center text-sm font-semibold sm:text-base"
+            style={{ color: "#FFDE21" }}
+          >
+            Centro Integrado de Controle e Comando Nacional – DIOPI
+          </p>
+        </div>
+        <div className="flex flex-col gap-6 lg:flex-row">
         <div className="lg:w-80 lg:shrink-0">
           <Sidebar
             currentId={currentStep.id}
@@ -174,14 +183,6 @@ export function Wizard() {
                   </h2>
                   <p className="text-sm text-muted-foreground">
                     {currentStep.subtitle}
-                  </p>
-                </div>
-                <div className="order-last w-full text-center sm:order-none sm:flex-1 sm:px-4">
-                  <p
-                    className="text-sm font-semibold sm:text-base"
-                    style={{ color: "#FFDE21" }}
-                  >
-                    Centro Integrado de Controle e Comando Nacional – DIOPI
                   </p>
                 </div>
                 <button
@@ -286,9 +287,11 @@ export function Wizard() {
               onDownload={handleDownload}
               onPrint={handlePrint}
               onReset={handleReset}
+              onBackToEdit={() => setPhase("form")}
             />
           )}
         </main>
+        </div>
       </div>
     </FormProvider>
   );
@@ -299,11 +302,13 @@ function SuccessScreen({
   onDownload,
   onPrint,
   onReset,
+  onBackToEdit,
 }: {
   url: string;
   onDownload: () => void;
   onPrint: () => void;
   onReset: () => void;
+  onBackToEdit: () => void;
 }) {
   return (
     <motion.div
@@ -339,6 +344,12 @@ function SuccessScreen({
           className="btn-shine flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-5 py-2.5 text-sm font-semibold text-foreground"
         >
           <RotateCcw className="h-4 w-4" /> Nova ficha
+        </button>
+        <button
+          onClick={onBackToEdit}
+          className="btn-shine flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-5 py-2.5 text-sm font-semibold text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" /> Voltar para edição
         </button>
       </div>
 

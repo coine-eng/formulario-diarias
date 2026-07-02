@@ -10,12 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AlertCircle, GraduationCap } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 export function StepAcademicos() {
   const { register, control, setValue, watch, formState: { errors } } =
     useFormContext<FormValues>();
-  const historico = watch("historicoAcademico") ?? [];
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 md:grid-cols-2">
@@ -76,65 +75,6 @@ export function StepAcademicos() {
           error={errors.anoConclusao?.message}
         />
       </div>
-
-      <section className="rounded-xl border border-amber-300/60 bg-amber-100/60 p-4 shadow-sm dark:border-amber-400/30 dark:bg-amber-500/10">
-        <header className="mb-3 flex items-center gap-2">
-          <GraduationCap className="h-5 w-5 text-amber-700 dark:text-amber-300" />
-          <h3 className="text-sm font-bold uppercase tracking-wide text-amber-900 dark:text-amber-100">
-            Insira os 5 últimos cursos realizados
-          </h3>
-        </header>
-        <p className="mb-4 text-xs text-amber-900/80 dark:text-amber-100/80">
-          Preenchimento opcional. Utilize os campos abaixo para registrar seu
-          histórico acadêmico recente.
-        </p>
-        <div className="flex flex-col gap-3">
-          {historico.map((_, i) => (
-            <div
-              key={i}
-              className="grid gap-3 rounded-lg bg-background/60 p-3 md:grid-cols-12"
-            >
-              <div className="flex items-center gap-2 md:col-span-1">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/20 text-xs font-bold text-amber-900 dark:text-amber-100">
-                  {i + 1}
-                </span>
-              </div>
-              <div className="md:col-span-5">
-                <FormField
-                  label="Curso"
-                  placeholder="Ex.: Geografia – Bacharelado"
-                  {...register(`historicoAcademico.${i}.curso` as const)}
-                  error={errors.historicoAcademico?.[i]?.curso?.message}
-                />
-              </div>
-              <div className="md:col-span-4">
-                <FormField
-                  label="Instituição"
-                  placeholder="Ex.: UnB"
-                  {...register(`historicoAcademico.${i}.instituicao` as const)}
-                  error={errors.historicoAcademico?.[i]?.instituicao?.message}
-                />
-              </div>
-              <div className="md:col-span-2">
-                <FormField
-                  label="Ano"
-                  placeholder="AAAA"
-                  inputMode="numeric"
-                  value={watch(`historicoAcademico.${i}.anoConclusao`) ?? ""}
-                  onChange={(e) =>
-                    setValue(
-                      `historicoAcademico.${i}.anoConclusao` as const,
-                      maskYear(e.target.value),
-                      { shouldValidate: true },
-                    )
-                  }
-                  error={errors.historicoAcademico?.[i]?.anoConclusao?.message}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
