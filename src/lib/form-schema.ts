@@ -48,6 +48,39 @@ export const etniaValues = [
 ] as const;
 export const sexoValues = ["FEMININO", "MASCULINO"] as const;
 
+export const escolaridadeValues = [
+  "Ensino Médio",
+  "Ensino Técnico",
+  "Tecnólogo",
+  "Graduação",
+  "Especialização",
+  "MBA",
+  "Mestrado",
+  "Doutorado",
+  "Pós-Doutorado",
+] as const;
+
+const simNaoSchema = z
+  .enum(["SIM", "NÃO"])
+  .or(z.literal(""))
+  .refine((v) => v === "SIM" || v === "NÃO", "Selecione uma opção");
+
+const historicoItemSchema = z.object({
+  curso: z.string().trim().max(120).optional().or(z.literal("")),
+  instituicao: z.string().trim().max(120).optional().or(z.literal("")),
+  anoConclusao: z
+    .string()
+    .trim()
+    .refine(
+      (v) =>
+        v === "" ||
+        (/^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear() + 1),
+      "Ano inválido",
+    )
+    .optional()
+    .or(z.literal("")),
+});
+
 export const formSchema = z.object({
   // Evento
   tematica: requiredStr("Informe a temática", 160),
@@ -68,20 +101,20 @@ export const formSchema = z.object({
   identidadeOrgaoUf: requiredStr("Informe RG / Órgão / UF", 40),
   etnia: z.enum(etniaValues, { message: "Selecione a etnia/raça" }),
   nomeMae: nomeSchema,
-  nomePai: z
-    .string()
-    .trim()
-    .max(120, "Máximo de 120 caracteres")
-    .refine(
-      (v) => v.length === 0 || onlyLettersRegex.test(v),
-      "Apenas letras e acentos",
-    )
-    .optional()
-    .or(z.literal("")),
+  nomePai: nomeSchema,
   dataNascimento: z
     .string()
     .min(1, "Informe a data de nascimento")
-    .refine((v) => !Number.isNaN(new Date(v).getTime()), "Data inválida"),
+    .refine((v) => !Number.isNaN(new Date(v).getTime()), "Data inválida")
+    .refine((v) => {
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return false;
+      const today = new Date();
+      let age = today.getFullYear() - d.getFullYear();
+      const m = today.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+      return age >= 18;
+    }, "É necessário possuir 18 anos completos para prosseguir."),
   naturalidade: requiredStr("Informe a naturalidade", 80),
   sexo: z.enum(sexoValues, { message: "Selecione o sexo" }),
 
@@ -126,7 +159,10 @@ export const formSchema = z.object({
   complemento: z.string().trim().max(80).optional().or(z.literal("")),
 
   // Acadêmicos
-  escolaridade: requiredStr("Escolaridade", 60),
+  escolaridade: z
+    .enum(escolaridadeValues)
+    .or(z.literal(""))
+    .refine((v) => v !== "", "Selecione a escolaridade"),
   curso: requiredStr("Curso", 80),
   instituicao: requiredStr("Instituição", 80),
   anoConclusao: z
@@ -135,11 +171,12 @@ export const formSchema = z.object({
       (v) => /^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear() + 1,
       "Ano inválido",
     ),
+  historicoAcademico: z.array(historicoItemSchema).length(5),
 
   // Auxílios
-  recebeAuxAlimentacao: z.enum(["SIM", "NÃO"]),
+  recebeAuxAlimentacao: simNaoSchema,
   valorAuxAlimentacao: z.string(),
-  recebeAuxTransporte: z.enum(["SIM", "NÃO"]),
+  recebeAuxTransporte: simNaoSchema,
   valorAuxTransporte: z.string(),
 
   // Bancários
@@ -196,9 +233,16 @@ export const defaultFormValues: FormValues = {
   curso: "",
   instituicao: "",
   anoConclusao: "",
-  recebeAuxAlimentacao: "NÃO",
+  historicoAcademico: [
+    { curso: "", instituicao: "", anoConclusao: "" },
+    { curso: "", instituicao: "", anoConclusao: "" },
+    { curso: "", instituicao: "", anoConclusao: "" },
+    { curso: "", instituicao: "", anoConclusao: "" },
+    { curso: "", instituicao: "", anoConclusao: "" },
+  ],
+  recebeAuxAlimentacao: "",
   valorAuxAlimentacao: "R$ 0,00",
-  recebeAuxTransporte: "NÃO",
+  recebeAuxTransporte: "",
   valorAuxTransporte: "R$ 0,00",
   banco: "",
   agencia: "",
