@@ -1,10 +1,11 @@
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 import { AlertTriangle } from "lucide-react";
 import { FormField } from "./FormField";
+import { BancoSelect } from "./BancoSelect";
 import type { FormValues } from "@/lib/form-schema";
 
 export function StepBancarios() {
-  const { register, formState: { errors } } = useFormContext<FormValues>();
+  const { register, control, formState: { errors } } = useFormContext<FormValues>();
   return (
     <div className="grid gap-4">
       <div className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
@@ -16,12 +17,18 @@ export function StepBancarios() {
       </div>
       <div className="grid gap-4 md:grid-cols-6">
         <div className="md:col-span-3">
-          <FormField
-            label="Banco / Código do banco"
-            required
-            placeholder="Ex.: 001 – Banco do Brasil"
-            {...register("banco")}
-            error={errors.banco?.message}
+          <Controller
+            control={control}
+            name="banco"
+            render={({ field, fieldState }) => (
+              <BancoSelect
+                label="Banco / Código do banco"
+                required
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message ?? errors.banco?.message}
+              />
+            )}
           />
         </div>
         <div className="md:col-span-2">
