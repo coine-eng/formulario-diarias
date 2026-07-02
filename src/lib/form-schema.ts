@@ -60,9 +60,9 @@ export const escolaridadeValues = [
   "Pós-Doutorado",
 ] as const;
 
-const simNaoSchema = z
-  .string()
-  .refine((v) => v === "SIM" || v === "NÃO", "Selecione uma opção");
+const simNaoSchema = z.enum(["SIM", "NÃO"], {
+  message: "Selecione uma opção",
+});
 
 const historicoItemSchema = z.object({
   curso: z.string().trim().max(120).optional().or(z.literal("")),
@@ -158,12 +158,9 @@ export const formSchema = z.object({
   complemento: z.string().trim().max(80).optional().or(z.literal("")),
 
   // Acadêmicos
-  escolaridade: z
-    .string()
-    .refine(
-      (v) => (escolaridadeValues as readonly string[]).includes(v),
-      "Selecione a escolaridade",
-    ),
+  escolaridade: z.enum(escolaridadeValues, {
+    message: "Selecione a escolaridade",
+  }),
   curso: requiredStr("Curso", 80),
   instituicao: requiredStr("Instituição", 80),
   anoConclusao: z
@@ -230,7 +227,7 @@ export const defaultFormValues: FormValues = {
   bairro: "",
   cidadeUf: "",
   complemento: "",
-  escolaridade: "",
+  escolaridade: "" as unknown as (typeof escolaridadeValues)[number],
   curso: "",
   instituicao: "",
   anoConclusao: "",
@@ -241,9 +238,9 @@ export const defaultFormValues: FormValues = {
     { curso: "", instituicao: "", anoConclusao: "" },
     { curso: "", instituicao: "", anoConclusao: "" },
   ],
-  recebeAuxAlimentacao: "",
+  recebeAuxAlimentacao: "" as unknown as "SIM",
   valorAuxAlimentacao: "R$ 0,00",
-  recebeAuxTransporte: "",
+  recebeAuxTransporte: "" as unknown as "SIM",
   valorAuxTransporte: "R$ 0,00",
   banco: "",
   agencia: "",
