@@ -77,14 +77,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Ficha de Inscrição — SENASP" },
+      {
+        name: "description",
+        content:
+          "Preenchimento digital da Ficha de Inscrição da Secretaria Nacional de Segurança Pública com geração automática de PDF.",
+      },
+      { name: "author", content: "Ministério da Justiça e Segurança Pública" },
+      { property: "og:title", content: "Ficha de Inscrição — SENASP" },
+      {
+        property: "og:description",
+        content:
+          "Assistente moderno para preenchimento da Ficha de Inscrição SENASP com geração automática de PDF.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
