@@ -66,7 +66,7 @@ export function Wizard() {
       const values = getValues();
       const filled = step.fields.every((f) => {
         const v = values[f];
-        if (["nomePai", "emailInstitucional", "complemento", "aeroportoEmbarque", "agenciaDv"].includes(f as string)) {
+        if (["emailInstitucional", "complemento", "aeroportoEmbarque", "agenciaDv"].includes(f as string)) {
           return true;
         }
         return v != null && String(v).trim().length > 0;
@@ -174,6 +174,14 @@ export function Wizard() {
                   </h2>
                   <p className="text-sm text-muted-foreground">
                     {currentStep.subtitle}
+                  </p>
+                </div>
+                <div className="order-last w-full text-center sm:order-none sm:flex-1 sm:px-4">
+                  <p
+                    className="text-sm font-semibold sm:text-base"
+                    style={{ color: "#FFDE21" }}
+                  >
+                    Centro Integrado de Controle e Comando Nacional – DIOPI
                   </p>
                 </div>
                 <button
