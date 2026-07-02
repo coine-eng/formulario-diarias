@@ -25,7 +25,7 @@ export function StepPessoais() {
         <FormField
           label="Nome de identificação"
           required
-          placeholder="Nome de Guerra"
+          placeholder="Primeiro nome ou nome de guerra"
           {...register("nomeIdentificacao")}
           error={errors.nomeIdentificacao?.message}
         />
