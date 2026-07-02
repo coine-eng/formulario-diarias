@@ -17,11 +17,11 @@ export function Sidebar({ currentId, completed, progress, onNavigate }: Props) {
       <header className="flex items-center gap-3">
         <img src={brasao.url} alt="Brasão da República" className="h-11 w-11 shrink-0" />
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Ministério da Justiça e Segurança Pública
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-foreground">
+            MINISTÉRIO DA JUSTIÇA E SEGURANÇA PÚBLICA
           </p>
-          <h1 className="truncate text-sm font-bold text-foreground">
-            SENASP · Ficha de Inscrição
+          <h1 className="truncate text-sm font-semibold text-foreground/90">
+            SENASP – Ficha de Inscrição – Passagens e Diárias
           </h1>
         </div>
       </header>
@@ -31,11 +31,20 @@ export function Sidebar({ currentId, completed, progress, onNavigate }: Props) {
           <span>Progresso</span>
           <span className="font-bold text-foreground">{Math.round(progress)}%</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-muted/40">
+        <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted/40">
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, #ef4444 0%, #f97316 25%, #eab308 50%, #84cc16 75%, #22c55e 100%)",
+            }}
+          />
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
+            aria-hidden
+            className="absolute inset-y-0 right-0 bg-muted/70 backdrop-blur-sm"
+            initial={{ width: "100%" }}
+            animate={{ width: `${Math.max(0, 100 - progress)}%` }}
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
           />
         </div>
