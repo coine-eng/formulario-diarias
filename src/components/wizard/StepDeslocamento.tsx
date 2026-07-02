@@ -14,7 +14,7 @@ export function StepDeslocamento() {
         error={errors.aeroportoEmbarque?.message}
       />
       <FormField
-        label="Cidade/UF para assinatura"
+        label="Cidade/UF do Documento"
         required
         placeholder="Cidade em que a ficha é assinada"
         hint="Usado na linha de assinatura do documento."

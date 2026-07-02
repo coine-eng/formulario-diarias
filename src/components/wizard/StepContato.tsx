@@ -37,6 +37,7 @@ export function StepContato() {
           <FormField
             label="Nome do contato"
             required
+            tooltip="Informe preferencialmente esposa, esposo, pai, mãe, irmãos ou outro familiar que possa ser contatado em caso de emergência."
             {...register("nomeContatoEmergencia")}
             error={errors.nomeContatoEmergencia?.message}
           />
@@ -45,6 +46,7 @@ export function StepContato() {
             required
             placeholder="(00) 00000-0000"
             inputMode="tel"
+            tooltip="Informe preferencialmente esposa, esposo, pai, mãe, irmãos ou outro familiar que possa ser contatado em caso de emergência."
             value={watch("telefoneContatoEmergencia")}
             onChange={(e) =>
               setValue("telefoneContatoEmergencia", maskPhone(e.target.value), {
