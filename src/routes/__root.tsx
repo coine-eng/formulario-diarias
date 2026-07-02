@@ -92,6 +92,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Ficha de Inscrição — SENASP" },
+      { name: "description", content: "Formulário Digital Brasil is a modern web application that replaces manual form filling with a streamlined digital experience." },
+      { property: "og:description", content: "Formulário Digital Brasil is a modern web application that replaces manual form filling with a streamlined digital experience." },
+      { name: "twitter:description", content: "Formulário Digital Brasil is a modern web application that replaces manual form filling with a streamlined digital experience." },
     ],
     links: [
       {
