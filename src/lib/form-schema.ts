@@ -61,8 +61,7 @@ export const escolaridadeValues = [
 ] as const;
 
 const simNaoSchema = z
-  .enum(["SIM", "NÃO"])
-  .or(z.literal(""))
+  .string()
   .refine((v) => v === "SIM" || v === "NÃO", "Selecione uma opção");
 
 const historicoItemSchema = z.object({
@@ -160,9 +159,11 @@ export const formSchema = z.object({
 
   // Acadêmicos
   escolaridade: z
-    .enum(escolaridadeValues)
-    .or(z.literal(""))
-    .refine((v) => v !== "", "Selecione a escolaridade"),
+    .string()
+    .refine(
+      (v) => (escolaridadeValues as readonly string[]).includes(v),
+      "Selecione a escolaridade",
+    ),
   curso: requiredStr("Curso", 80),
   instituicao: requiredStr("Instituição", 80),
   anoConclusao: z
