@@ -23,7 +23,7 @@ export function StepPessoais() {
       />
       <div className="grid gap-4 md:grid-cols-2">
         <FormField
-          label="Nome de identificação"
+          label="Primeiro nome ou nome de guerra"
           required
           placeholder="Primeiro nome ou nome de guerra"
           {...register("nomeIdentificacao")}
