@@ -153,33 +153,6 @@ export function Wizard() {
   return (
     <FormProvider {...methods}>
       <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-4 p-4 sm:p-6 lg:p-8">
-        <div className="w-full">
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Progresso
-            </span>
-            <span className="text-xs font-bold text-foreground">
-              8 de 9 etapas concluídas (100%)
-            </span>
-          </div>
-          <div
-            className="h-2 w-full overflow-hidden rounded-full"
-            style={{ backgroundColor: "#e5e7eb" }}
-            role="progressbar"
-            aria-valuenow={100}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: "100%",
-                background:
-                  "linear-gradient(90deg, #ef4444 0%, #f97316 50%, #22c55e 100%)",
-              }}
-            />
-          </div>
-        </div>
         <div className="w-full overflow-x-auto">
           <p
             className="diopi-heading whitespace-nowrap text-center text-sm font-semibold sm:text-base"
