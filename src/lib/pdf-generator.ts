@@ -207,25 +207,25 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
 
   // Auxílios — sobrescrever "R$ 0,00" existente
   page.drawRectangle({
-    x: 95,
-    y: y(498) - 2,
-    width: 60,
-    height: 12,
+    x: 90,
+    y: PAGE_H - 515,
+    width: 82,
+    height: 26,
     color: rgb(1, 1, 1),
   });
   page.drawRectangle({
-    x: 362,
-    y: y(498) - 2,
-    width: 60,
-    height: 12,
+    x: 357,
+    y: PAGE_H - 515,
+    width: 82,
+    height: 26,
     color: rgb(1, 1, 1),
   });
-  drawBox(`R$: ${data.valorAuxAlimentacao.replace("R$ ", "")}`, 95, 155, 491, 505, {
-    size: 8,
+  drawBox(`R$: ${data.valorAuxAlimentacao.replace("R$ ", "")}`, 95, 165, 492, 501, {
+    size: 7.2,
     bold: true,
   });
-  drawBox(`R$: ${data.valorAuxTransporte.replace("R$ ", "")}`, 362, 422, 491, 505, {
-    size: 8,
+  drawBox(`R$: ${data.valorAuxTransporte.replace("R$ ", "")}`, 362, 432, 492, 501, {
+    size: 7.2,
     bold: true,
   });
 
@@ -244,10 +244,10 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const dia = String(now.getDate()).padStart(2, "0");
   const mes = MESES[now.getMonth()];
   const ano = String(now.getFullYear()).slice(-2);
-  draw(data.assinaturaCidadeUf, 348, 724, { maxWidth: 88, size: 7.5, align: "center" });
-  draw(dia, 441, 724, { maxWidth: 22, size: 7.5, align: "center" });
-  draw(mes, 468, 724, { maxWidth: 80, size: 7.5 });
-  draw(ano, 555, 724, { maxWidth: 20, size: 7.5, align: "center" });
+  draw(data.assinaturaCidadeUf, 350, 713, { maxWidth: 88, size: 6.4, align: "center" });
+  draw(dia, 444, 713, { maxWidth: 18, size: 6.4, align: "center" });
+  draw(mes, 470, 713, { maxWidth: 74, size: 6.4, align: "center" });
+  draw(ano, 555, 713, { maxWidth: 18, size: 6.4, align: "center" });
 
   return await pdf.save();
 }
