@@ -1,4 +1,6 @@
 import { useFormContext } from "react-hook-form";
+import { useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { FormField } from "./FormField";
 import { maskCEP } from "@/lib/masks";
 import type { FormValues } from "@/lib/form-schema";
@@ -6,6 +8,43 @@ import type { FormValues } from "@/lib/form-schema";
 export function StepFuncionais() {
   const { register, setValue, watch, formState: { errors } } =
     useFormContext<FormValues>();
+  const [cepLoading, setCepLoading] = useState(false);
+  const [cepError, setCepError] = useState<string | null>(null);
+  const lastFetchedRef = useRef<string>("");
+
+  const lookupCep = async (raw: string) => {
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length !== 8) return;
+    if (lastFetchedRef.current === digits || cepLoading) return;
+    lastFetchedRef.current = digits;
+    setCepError(null);
+    setCepLoading(true);
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, {
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!res.ok) throw new Error("Falha na consulta");
+      const data = await res.json();
+      if (data?.erro) {
+        setCepError("CEP não localizado. Preencha o endereço manualmente.");
+        return;
+      }
+      if (data.logradouro)
+        setValue("rua", data.logradouro, { shouldValidate: true });
+      if (data.bairro)
+        setValue("bairro", data.bairro, { shouldValidate: true });
+      if (data.localidade && data.uf)
+        setValue("cidadeUf", `${data.localidade}/${data.uf}`, { shouldValidate: true });
+    } catch {
+      setCepError("Não foi possível consultar o CEP. Preencha manualmente.");
+    } finally {
+      setCepLoading(false);
+    }
+  };
+
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 md:grid-cols-2">
@@ -53,17 +92,28 @@ export function StepFuncionais() {
         </h3>
         <div className="grid gap-4 md:grid-cols-6">
           <div className="md:col-span-2">
-            <FormField
-              label="CEP"
-              required
-              placeholder="00000-000"
-              inputMode="numeric"
-              value={watch("cep")}
-              onChange={(e) =>
-                setValue("cep", maskCEP(e.target.value), { shouldValidate: true })
-              }
-              error={errors.cep?.message}
-            />
+            <div className="relative">
+              <FormField
+                label="CEP"
+                required
+                placeholder="00000-000"
+                inputMode="numeric"
+                value={watch("cep")}
+                onChange={(e) => {
+                  const masked = maskCEP(e.target.value);
+                  setValue("cep", masked, { shouldValidate: true });
+                  const digits = masked.replace(/\D/g, "");
+                  if (digits.length === 8) void lookupCep(masked);
+                  if (digits.length < 8) lastFetchedRef.current = "";
+                }}
+                onBlur={(e) => void lookupCep(e.target.value)}
+                error={errors.cep?.message}
+                hint={cepError ?? (cepLoading ? "Consultando CEP…" : undefined)}
+              />
+              {cepLoading && (
+                <Loader2 className="pointer-events-none absolute right-3 top-9 h-4 w-4 animate-spin text-primary" />
+              )}
+            </div>
           </div>
           <div className="md:col-span-3">
             <FormField
