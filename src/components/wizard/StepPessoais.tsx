@@ -23,9 +23,9 @@ export function StepPessoais() {
       />
       <div className="grid gap-4 md:grid-cols-2">
         <FormField
-          label="Primeiro nome ou nome de guerra"
+          label="Nome de identificação"
           required
-          placeholder="Primeiro nome ou nome de guerra"
+          placeholder="Ex.: João"
           {...register("nomeIdentificacao")}
           error={errors.nomeIdentificacao?.message}
         />
