@@ -207,26 +207,32 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
 
   // Auxílios — sobrescrever "R$ 0,00" existente
   page.drawRectangle({
-    x: 128,
+    x: 108,
     y: PAGE_H - 493,
-    width: 42,
+    width: 68,
     height: 10,
     color: rgb(1, 1, 1),
   });
   page.drawRectangle({
-    x: 395,
+    x: 375,
     y: PAGE_H - 493,
-    width: 42,
+    width: 68,
     height: 10,
     color: rgb(1, 1, 1),
   });
-  drawBox(data.valorAuxAlimentacao.replace("R$ ", ""), 130, 168, 483, 493, {
+  const auxAlim =
+    data.recebeAuxAlimentacao === "NÃO" ? "R$ 0,00" : data.valorAuxAlimentacao || "R$ 0,00";
+  const auxTransp =
+    data.recebeAuxTransporte === "NÃO" ? "R$ 0,00" : data.valorAuxTransporte || "R$ 0,00";
+  drawBox(auxAlim, 110, 178, 483, 493, {
     size: 7.2,
     bold: true,
+    align: "center",
   });
-  drawBox(data.valorAuxTransporte.replace("R$ ", ""), 397, 435, 483, 493, {
+  drawBox(auxTransp, 377, 445, 483, 493, {
     size: 7.2,
     bold: true,
+    align: "center",
   });
 
   // Bancários (segunda linha da célula)
