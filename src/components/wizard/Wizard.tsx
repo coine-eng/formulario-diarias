@@ -352,16 +352,25 @@ function SuccessScreen({
         >
           <ArrowLeft className="h-4 w-4" /> Voltar para edição
         </button>
+      </div>
+
+      <div className="flex flex-col items-center gap-2">
         <a
           href="https://www.gov.br/pt-br"
           target="_blank"
           rel="noreferrer"
-          className="btn-shine flex items-center gap-3 rounded-full border border-primary/50 bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg"
+          className="btn-shine flex h-14 w-[300px] items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-6 text-base font-bold text-slate-900 shadow-lg transition hover:shadow-xl"
           aria-label="Acessar o portal Gov.br"
         >
-          <img src={govLogoAsset.url} alt="Gov.br" className="h-6 w-auto max-w-24 object-contain" />
-          Acessar Gov.br
+          <img src={govLogoAsset.url} alt="Gov.br" className="h-7 w-auto object-contain" />
+          <span>Acessar Gov.br</span>
         </a>
+        <p
+          className="text-center text-sm font-semibold"
+          style={{ color: "#FFD700", textShadow: "0 1px 2px rgba(0,0,0,0.35)" }}
+        >
+          Após baixar o arquivo, acesse o GOV.BR para assinar eletronicamente.
+        </p>
       </div>
 
       <div className="glass-soft flex items-start gap-3 rounded-xl p-4">
