@@ -35,6 +35,7 @@ export function StepBancarios() {
           <FormField
             label="Agência"
             required
+            placeholder="Ex.: 1234"
             inputMode="numeric"
             {...register("agencia")}
             error={errors.agencia?.message}
@@ -43,6 +44,7 @@ export function StepBancarios() {
         <FormField
           label="DV"
           hint="Opcional"
+          placeholder="Ex.: 0"
           inputMode="numeric"
           {...register("agenciaDv")}
           error={errors.agenciaDv?.message}
@@ -51,6 +53,7 @@ export function StepBancarios() {
           <FormField
             label="Conta corrente"
             required
+            placeholder="Ex.: 123456-7"
             inputMode="numeric"
             {...register("contaCorrente")}
             error={errors.contaCorrente?.message}
@@ -59,6 +62,7 @@ export function StepBancarios() {
         <FormField
           label="DV"
           required
+          placeholder="Ex.: 7"
           inputMode="numeric"
           {...register("contaDv")}
           error={errors.contaDv?.message}

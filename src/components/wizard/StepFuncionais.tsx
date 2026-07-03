@@ -12,18 +12,21 @@ export function StepFuncionais() {
         <FormField
           label="Órgão de origem"
           required
+          placeholder="Ex.: Polícia Civil do Estado"
           {...register("orgaoOrigem")}
           error={errors.orgaoOrigem?.message}
         />
         <FormField
           label="Cargo / Posto / Graduação / Função"
           required
+          placeholder="Ex.: Investigador de Polícia"
           {...register("cargo")}
           error={errors.cargo?.message}
         />
         <FormField
           label="E-mail institucional"
           type="email"
+          placeholder="Ex.: nome@orgao.gov.br"
           hint="Opcional"
           {...register("emailInstitucional")}
           error={errors.emailInstitucional?.message}
@@ -31,12 +34,14 @@ export function StepFuncionais() {
         <FormField
           label="Lotação de origem"
           required
+          placeholder="Ex.: Delegacia Regional"
           {...register("lotacaoOrigem")}
           error={errors.lotacaoOrigem?.message}
         />
         <FormField
           label="Cidade de lotação"
           required
+          placeholder="Ex.: Brasília/DF"
           {...register("cidadeLotacao")}
           error={errors.cidadeLotacao?.message}
         />
@@ -64,6 +69,7 @@ export function StepFuncionais() {
             <FormField
               label="Rua / Avenida"
               required
+              placeholder="Ex.: Avenida Brasil"
               {...register("rua")}
               error={errors.rua?.message}
             />
@@ -71,6 +77,7 @@ export function StepFuncionais() {
           <FormField
             label="Nº"
             required
+            placeholder="Ex.: 150"
             {...register("numero")}
             error={errors.numero?.message}
           />
@@ -78,6 +85,7 @@ export function StepFuncionais() {
             <FormField
               label="Bairro"
               required
+              placeholder="Ex.: Centro"
               {...register("bairro")}
               error={errors.bairro?.message}
             />
@@ -86,6 +94,7 @@ export function StepFuncionais() {
             <FormField
               label="Cidade / UF"
               required
+              placeholder="Ex.: Brasília/DF"
               {...register("cidadeUf")}
               error={errors.cidadeUf?.message}
             />
@@ -93,6 +102,7 @@ export function StepFuncionais() {
           <div className="md:col-span-2">
             <FormField
               label="Complemento"
+              placeholder="Ex.: Sala 12"
               hint="Opcional"
               {...register("complemento")}
               error={errors.complemento?.message}

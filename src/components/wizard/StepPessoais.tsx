@@ -94,12 +94,14 @@ export function StepPessoais() {
         <FormField
           label="Nome da mãe"
           required
+          placeholder="Ex.: Maria da Silva"
           {...register("nomeMae")}
           error={errors.nomeMae?.message}
         />
         <FormField
           label="Nome do pai"
           required
+          placeholder="Ex.: José da Silva"
           {...register("nomePai")}
           error={errors.nomePai?.message}
         />
@@ -110,6 +112,7 @@ export function StepPessoais() {
           label="Data de nascimento"
           type="date"
           required
+          placeholder="Ex.: 01/01/1985"
           {...register("dataNascimento")}
           error={errors.dataNascimento?.message}
         />

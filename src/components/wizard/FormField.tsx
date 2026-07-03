@@ -18,7 +18,7 @@ export const FormField = forwardRef<HTMLInputElement, Props>(function FormField(
 ) {
   const id = useId();
   const [focused, setFocused] = useState(false);
-  const tip = tooltip ?? placeholder;
+  const tip = tooltip && placeholder ? `${tooltip} Ex.: ${placeholder}` : tooltip ?? placeholder;
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
