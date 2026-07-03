@@ -60,6 +60,7 @@ export function StepAcademicos() {
         <FormField
           label="Instituição"
           required
+          placeholder="Ex.: Universidade de Brasília"
           {...register("instituicao")}
           error={errors.instituicao?.message}
         />

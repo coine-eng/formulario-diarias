@@ -37,6 +37,7 @@ export function StepContato() {
           <FormField
             label="Nome do contato"
             required
+            placeholder="Ex.: Maria da Silva"
             tooltip="Informe preferencialmente esposa, esposo, pai, mãe, irmãos ou outro familiar que possa ser contatado em caso de emergência."
             {...register("nomeContatoEmergencia")}
             error={errors.nomeContatoEmergencia?.message}

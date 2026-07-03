@@ -34,6 +34,7 @@ import { StepDeslocamento } from "./StepDeslocamento";
 import { Review } from "./Review";
 import { generateFichaPdf } from "@/lib/pdf-generator";
 import { cn } from "@/lib/utils";
+import govLogoAsset from "@/assets/gov.webp.asset.json";
 
 type Phase = "form" | "success";
 
@@ -351,6 +352,16 @@ function SuccessScreen({
         >
           <ArrowLeft className="h-4 w-4" /> Voltar para edição
         </button>
+        <a
+          href="https://www.gov.br/pt-br"
+          target="_blank"
+          rel="noreferrer"
+          className="btn-shine flex items-center gap-3 rounded-full border border-primary/50 bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg"
+          aria-label="Acessar o portal Gov.br"
+        >
+          <img src={govLogoAsset.url} alt="Gov.br" className="h-6 w-auto max-w-24 object-contain" />
+          Acessar Gov.br
+        </a>
       </div>
 
       <div className="glass-soft flex items-start gap-3 rounded-xl p-4">
