@@ -36,7 +36,7 @@ export function Review({
         ["CPF", values.cpf],
         ["PIS/PASEP", values.pisPasep],
         ["Estado civil", values.estadoCivil],
-        ["RG / Órgão / UF", values.identidadeOrgaoUf],
+        ["RG / Órgão / UF", `${values.rgNumero} ${values.rgOrgao}/${values.rgUf}`],
         ["Etnia / Raça", values.etnia],
         ["Nome da mãe", values.nomeMae],
         ["Nome do pai", values.nomePai],
@@ -98,14 +98,16 @@ export function Review({
         ["Banco", values.banco],
         ["Agência", `${values.agencia}${values.agenciaDv ? `-${values.agenciaDv}` : ""}`],
         ["Conta corrente", `${values.contaCorrente}-${values.contaDv}`],
+        ["Tipo de operação", values.usaTipoOperacao ? values.tipoOperacao : "—"],
       ],
     },
     {
       title: "Deslocamento",
       step: "deslocamento",
       rows: [
+        ["Tipo de deslocamento", values.tipoDeslocamento],
         ["Aeroporto de embarque", values.aeroportoEmbarque],
-        ["Cidade/UF de assinatura", values.assinaturaCidadeUf],
+        ["Cidade/UF da assinatura", values.assinaturaCidadeUf],
       ],
     },
   ];
