@@ -1,25 +1,65 @@
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 import { FormField } from "./FormField";
-import type { FormValues } from "@/lib/form-schema";
+import { MunicipioSelect } from "./MunicipioSelect";
+import { AeroportoSelect } from "./AeroportoSelect";
+import { ChoiceGroup } from "./ChoiceGroup";
+import { tipoDeslocamentoValues, type FormValues } from "@/lib/form-schema";
 
 export function StepDeslocamento() {
-  const { register, formState: { errors } } = useFormContext<FormValues>();
+  const { control, watch, setValue, formState: { errors } } = useFormContext<FormValues>();
+  const tipo = watch("tipoDeslocamento");
+  const aereo = tipo === "AÉREO";
   return (
     <div className="grid gap-4">
-      <FormField
-        label="Aeroporto de embarque"
-        placeholder="Ex.: Aeroporto de Guarulhos (GRU)"
-        hint="Em sendo deslocamento terrestre, dispensa o preenchimento."
-        {...register("aeroportoEmbarque")}
-        error={errors.aeroportoEmbarque?.message}
+      <Controller
+        control={control}
+        name="tipoDeslocamento"
+        render={({ field, fieldState }) => (
+          <ChoiceGroup
+            label="Tipo de deslocamento"
+            required
+            value={field.value}
+            onChange={(v) => {
+              field.onChange(v);
+              if (v !== "AÉREO") setValue("aeroportoEmbarque", "");
+            }}
+            options={tipoDeslocamentoValues}
+            error={fieldState.error?.message}
+          />
+        )}
       />
-      <FormField
-        label="Cidade/UF do Documento"
-        required
-        placeholder="Cidade em que a ficha é assinada"
-        hint="Usado na linha de assinatura do documento."
-        {...register("assinaturaCidadeUf")}
-        error={errors.assinaturaCidadeUf?.message}
+      <Controller
+        control={control}
+        name="aeroportoEmbarque"
+        render={({ field, fieldState }) => (
+          <AeroportoSelect
+            label="Aeroporto de embarque"
+            required={aereo}
+            disabled={!aereo}
+            value={field.value || ""}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+            hint={
+              aereo
+                ? "Selecione o aeroporto — o código IATA é adicionado automaticamente."
+                : "Deslocamento terrestre ou meio próprio dispensa o preenchimento."
+            }
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="assinaturaCidadeUf"
+        render={({ field, fieldState }) => (
+          <MunicipioSelect
+            label="Cidade/UF da assinatura"
+            required
+            value={field.value}
+            onChange={field.onChange}
+            placeholder="Cidade em que a ficha é assinada"
+            error={fieldState.error?.message ?? errors.assinaturaCidadeUf?.message}
+          />
+        )}
       />
     </div>
   );
