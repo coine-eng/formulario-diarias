@@ -13,7 +13,8 @@ export function StepContato() {
           label="E-mail pessoal"
           type="email"
           required
-          placeholder="voce@email.com"
+          placeholder="Endereço de e-mail com @"
+          tooltip="Informe um e-mail válido; o envio de bilhetes e comunicados usa este endereço."
           {...register("emailPessoal")}
           error={errors.emailPessoal?.message}
         />
@@ -37,7 +38,7 @@ export function StepContato() {
           <FormField
             label="Nome do contato"
             required
-            placeholder="Ex.: Maria da Silva"
+            placeholder="Nome completo do contato de emergência"
             tooltip="Informe preferencialmente esposa, esposo, pai, mãe, irmãos ou outro familiar que possa ser contatado em caso de emergência."
             {...register("nomeContatoEmergencia")}
             error={errors.nomeContatoEmergencia?.message}

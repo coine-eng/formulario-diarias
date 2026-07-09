@@ -5,9 +5,20 @@ import {
   estadoCivilValues,
   etniaValues,
   sexoValues,
+  ufValues,
   type FormValues,
 } from "@/lib/form-schema";
 import { maskCPF, maskPIS } from "@/lib/masks";
+import { MunicipioSelect } from "./MunicipioSelect";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { AlertCircle } from "lucide-react";
 
 export function StepPessoais() {
   const { register, control, setValue, watch, formState: { errors } } =
@@ -17,7 +28,7 @@ export function StepPessoais() {
       <FormField
         label="Nome completo"
         required
-        placeholder="Como consta no RG"
+        placeholder="Nome completo como consta no RG"
         {...register("nomeCompleto")}
         error={errors.nomeCompleto?.message}
       />
@@ -25,7 +36,7 @@ export function StepPessoais() {
         <FormField
           label="Nome de identificação"
           required
-          placeholder="Ex.: João"
+          placeholder="Primeiro nome ou Nome de Guerra"
           {...register("nomeIdentificacao")}
           error={errors.nomeIdentificacao?.message}
         />
@@ -51,13 +62,53 @@ export function StepPessoais() {
           }
           error={errors.pisPasep?.message}
         />
-        <FormField
-          label="RG / Órgão / UF"
-          required
-          placeholder="Ex.: 12.345.678 SSP/SP"
-          {...register("identidadeOrgaoUf")}
-          error={errors.identidadeOrgaoUf?.message}
-        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-6">
+        <div className="md:col-span-3">
+          <FormField
+            label="Nº do RG"
+            required
+            placeholder="Ex.: 12.345.678"
+            {...register("rgNumero")}
+            error={errors.rgNumero?.message}
+          />
+        </div>
+        <div className="md:col-span-2">
+          <FormField
+            label="Órgão expedidor"
+            required
+            placeholder="Ex.: SSP"
+            {...register("rgOrgao")}
+            error={errors.rgOrgao?.message}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            UF<span className="ml-0.5 text-destructive">*</span>
+          </Label>
+          <Controller
+            control={control}
+            name="rgUf"
+            render={({ field }) => (
+              <Select value={field.value || undefined} onValueChange={field.onChange}>
+                <SelectTrigger className="h-11 rounded-lg border-input bg-input/40">
+                  <SelectValue placeholder="UF" />
+                </SelectTrigger>
+                <SelectContent className="max-h-64">
+                  {ufValues.map((u) => (
+                    <SelectItem key={u} value={u}>{u}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.rgUf?.message && (
+            <p className="flex items-center gap-1 text-xs font-medium text-destructive">
+              <AlertCircle className="h-3.5 w-3.5" /> {errors.rgUf.message}
+            </p>
+          )}
+        </div>
       </div>
 
       <Controller
@@ -94,14 +145,14 @@ export function StepPessoais() {
         <FormField
           label="Nome da mãe"
           required
-          placeholder="Ex.: Maria da Silva"
+          placeholder="Nome completo da mãe"
           {...register("nomeMae")}
           error={errors.nomeMae?.message}
         />
         <FormField
           label="Nome do pai"
-          required
-          placeholder="Ex.: José da Silva"
+          placeholder="Nome completo do pai (opcional)"
+          hint="Opcional"
           {...register("nomePai")}
           error={errors.nomePai?.message}
         />
@@ -116,12 +167,19 @@ export function StepPessoais() {
           {...register("dataNascimento")}
           error={errors.dataNascimento?.message}
         />
-        <FormField
-          label="Naturalidade"
-          required
-          placeholder="Cidade/UF"
-          {...register("naturalidade")}
-          error={errors.naturalidade?.message}
+        <Controller
+          control={control}
+          name="naturalidade"
+          render={({ field, fieldState }) => (
+            <MunicipioSelect
+              label="Naturalidade"
+              required
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="Cidade em que nasceu"
+              error={fieldState.error?.message}
+            />
+          )}
         />
         <Controller
           control={control}

@@ -29,6 +29,7 @@ export function StepAuxilios() {
               onChange={(v) => {
                 field.onChange(v);
                 if (v === "NÃO") setValue("valorAuxAlimentacao", "R$ 0,00");
+                if (v === "SIM") setValue("valorAuxAlimentacao", "");
               }}
             />
           )}
@@ -45,7 +46,13 @@ export function StepAuxilios() {
             })
           }
           error={errors.valorAuxAlimentacao?.message}
-          hint={recebeAlim === "NÃO" ? "Se não recebe, o valor é R$ 0,00." : undefined}
+          hint={
+            recebeAlim === "NÃO"
+              ? "Se não recebe, o valor é R$ 0,00."
+              : recebeAlim === "SIM"
+                ? "Informe o valor mensal recebido (deve ser maior que zero)."
+                : undefined
+          }
         />
       </div>
 
@@ -65,6 +72,7 @@ export function StepAuxilios() {
               onChange={(v) => {
                 field.onChange(v);
                 if (v === "NÃO") setValue("valorAuxTransporte", "R$ 0,00");
+                if (v === "SIM") setValue("valorAuxTransporte", "");
               }}
             />
           )}
@@ -81,7 +89,13 @@ export function StepAuxilios() {
             })
           }
           error={errors.valorAuxTransporte?.message}
-          hint={recebeTransp === "NÃO" ? "Se não recebe, o valor é R$ 0,00." : undefined}
+          hint={
+            recebeTransp === "NÃO"
+              ? "Se não recebe, o valor é R$ 0,00."
+              : recebeTransp === "SIM"
+                ? "Informe o valor mensal recebido (deve ser maior que zero)."
+                : undefined
+          }
         />
       </div>
     </div>

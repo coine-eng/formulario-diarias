@@ -6,20 +6,21 @@ const PAGE_H = 842.04;
 const MIN_SIZE = 5.2;
 const PAD = 3;
 
-// Position of each open-paren "(" from PDF (top-based coords).
+// Position of each open-paren "(" from new template (top-based coords).
+// Derived via pdfplumber word extraction on nova_ficha.pdf.
 const CHECK: Record<string, { x: number; top: number }> = {
-  "estado:SOLTEIRO": { x: 484, top: 183 },
-  "estado:CASADO": { x: 534, top: 183 },
-  "estado:DIVORCIADO": { x: 455, top: 194 },
-  "estado:SEPARADO": { x: 513, top: 194 },
-  "estado:VIÚVO": { x: 423, top: 204 },
-  "etnia:BRANCA": { x: 321, top: 217 },
-  "etnia:PRETA": { x: 373, top: 217 },
-  "etnia:PARDA": { x: 415, top: 217 },
-  "etnia:AMARELA": { x: 458, top: 217 },
-  "etnia:INDÍGENA": { x: 513, top: 217 },
-  "sexo:FEMININO": { x: 421, top: 261 },
-  "sexo:MASCULINO": { x: 494, top: 261 },
+  "estado:SOLTEIRO":   { x: 522, top: 183 },
+  "estado:CASADO":     { x: 470, top: 194 },
+  "estado:DIVORCIADO": { x: 511, top: 194 },
+  "estado:SEPARADO":   { x: 468, top: 205 },
+  "estado:VIÚVO":      { x: 525, top: 205 },
+  "etnia:BRANCA":      { x: 319, top: 217 },
+  "etnia:PRETA":       { x: 371, top: 217 },
+  "etnia:PARDA":       { x: 415, top: 217 },
+  "etnia:AMARELA":     { x: 460, top: 217 },
+  "etnia:INDÍGENA":    { x: 517, top: 217 },
+  "sexo:FEMININO":     { x: 420, top: 261 },
+  "sexo:MASCULINO":    { x: 494, top: 261 },
 };
 
 function y(top: number) {
@@ -145,115 +146,129 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
     const p = CHECK[key];
     if (!p) return;
     page.drawText("X", {
-      x: p.x + 2.5,
+      x: p.x + 3,
       y: y(p.top) + 0.5,
-      size: 8,
+      size: 7.5,
       font: fontBold,
       color,
     });
   };
 
-  // Evento
-  drawBox(data.tematica, 75, 573, 119, 134, { size: 9 });
-  drawBox(data.municipioAtuacao, 110, 573, 134, 149, { size: 9 });
+  // ============================================================
+  // COORDENADAS RECALCULADAS PARA nova_ficha.pdf
+  // Cada célula abaixo corresponde a um campo do template oficial.
+  // Baseline vertical centrado; auto-fit reduz fonte se necessário.
+  // ============================================================
 
-  // Pessoais
-  drawBox(data.nomeCompleto, 95, 573, 163, 178, { size: 9 });
-  drawBox(data.nomeIdentificacao, 30, 213, 192, 214, { size: 8, align: "center" });
-  drawBox(data.cpf, 213, 292, 192, 214, { size: 8, align: "center" });
-  drawBox(data.pisPasep, 292, 390, 192, 214, { size: 8, align: "center" });
+  // Evento
+  drawBox(data.tematica, 75, 573, 120, 136, { size: 9 });
+  drawBox(data.municipioAtuacao, 137, 573, 137, 152, { size: 9 });
+
+  // Pessoais — Nome completo
+  drawBox(data.nomeCompleto, 108, 573, 166, 181, { size: 9 });
+
+  // Linha: Nome ident / CPF / PIS / (Estado civil ocupa a coluna à direita com checkboxes)
+  drawBox(data.nomeIdentificacao, 138, 214, 181, 195, { size: 7.5 });
+  drawBox(data.cpf, 236, 308, 181, 195, { size: 7.5, align: "center" });
+  drawBox(data.pisPasep, 355, 458, 181, 195, { size: 7.5, align: "center" });
   check(`estado:${data.estadoCivil}`);
 
-  drawBox(data.identidadeOrgaoUf, 145, 292, 221, 236, { size: 8, align: "center" });
+  // RG / Órgão / UF — concatenado
+  const rgLine = [data.rgNumero, data.rgOrgao, data.rgUf].filter(Boolean).join("/");
+  drawBox(rgLine, 145, 266, 216, 236, { size: 7.5, align: "center" });
   check(`etnia:${data.etnia}`);
 
-  drawBox(data.nomeMae, 95, 292, 245, 258, { size: 8 });
-  if (data.nomePai) drawBox(data.nomePai, 365, 573, 245, 258, { size: 8 });
+  // Nome da mãe / Nome do pai
+  drawBox(data.nomeMae, 94, 298, 238, 258, { size: 7.5 });
+  if (data.nomePai) drawBox(data.nomePai, 359, 573, 238, 258, { size: 7.5 });
 
-  drawBox(fmtDateBR(data.dataNascimento), 115, 213, 264, 274, { size: 8, align: "center" });
-  drawBox(data.naturalidade, 275, 390, 264, 274, { size: 8, align: "center" });
+  // Data / Naturalidade / Sexo
+  drawBox(fmtDateBR(data.dataNascimento), 125, 216, 260, 276, { size: 7.5, align: "center" });
+  drawBox(data.naturalidade, 285, 394, 260, 276, { size: 7.5, align: "center" });
   check(`sexo:${data.sexo}`);
 
-  drawBox(data.emailPessoal, 92, 292, 280, 289, { size: 8 });
-  drawBox(data.telefone, 345, 573, 280, 289, { size: 8, align: "center" });
+  // Email / Telefone
+  drawBox(data.emailPessoal, 99, 308, 277, 291, { size: 7.5 });
+  drawBox(data.telefone, 355, 573, 277, 291, { size: 7.5, align: "center" });
 
   // Contato emergência
-  drawBox(data.nomeContatoEmergencia, 95, 292, 315, 330, { size: 7.5 });
-  drawBox(data.telefoneContatoEmergencia, 300, 573, 315, 330, { size: 8, align: "center" });
+  drawBox(data.nomeContatoEmergencia, 115, 216, 305, 330, { size: 7.5 });
+  drawBox(data.telefoneContatoEmergencia, 320, 573, 305, 330, { size: 7.5, align: "center" });
 
   // Funcionais
-  drawBox(data.orgaoOrigem, 30, 213, 356, 366, { size: 7.5 });
-  drawBox(data.cargo, 227, 390, 356, 366, { size: 7.5 });
+  drawBox(data.orgaoOrigem, 30, 226, 347, 368, { size: 7.5 });
+  drawBox(data.cargo, 226, 404, 347, 368, { size: 7.5 });
   if (data.emailInstitucional)
-    drawBox(data.emailInstitucional, 404, 573, 356, 366, { size: 7.5 });
+    drawBox(data.emailInstitucional, 404, 573, 347, 368, { size: 7.5 });
 
-  drawBox(data.lotacaoOrigem, 30, 292, 374, 383, { size: 7.5 });
-  drawBox(data.cidadeLotacao, 400, 573, 374, 383, { size: 7.5, align: "center" });
+  drawBox(data.lotacaoOrigem, 30, 300, 369, 385, { size: 7.5 });
+  drawBox(data.cidadeLotacao, 389, 573, 369, 385, { size: 7.5, align: "center" });
 
   // Endereço
-  drawBox(data.cep, 50, 128, 404, 414, { size: 8, align: "center" });
-  drawBox(data.rua, 190, 420, 404, 414, { size: 7.5 });
-  drawBox(data.numero, 435, 573, 404, 414, { size: 7.5, align: "center" });
+  drawBox(data.cep, 47, 132, 400, 416, { size: 7.5, align: "center" });
+  drawBox(data.rua, 194, 462, 400, 416, { size: 7.5 });
+  drawBox(data.numero, 476, 573, 400, 416, { size: 7.5, align: "center" });
 
-  drawBox(data.bairro, 65, 213, 421, 431, { size: 7.5 });
-  drawBox(data.cidadeUf, 265, 390, 421, 431, { size: 7.5, align: "center" });
-  if (data.complemento) drawBox(data.complemento, 465, 573, 421, 431, { size: 7.5 });
+  drawBox(data.bairro, 62, 216, 417, 433, { size: 7.5 });
+  drawBox(data.cidadeUf, 265, 394, 417, 433, { size: 7.5, align: "center" });
+  if (data.complemento) drawBox(data.complemento, 464, 573, 417, 433, { size: 7.5 });
 
   // Acadêmicos
-  drawBox(data.escolaridade, 30, 151, 458, 472, { size: 8 });
-  drawBox(data.curso, 155, 292, 458, 472, { size: 7.5 });
-  drawBox(data.instituicao, 296, 420, 458, 472, { size: 7.5 });
-  drawBox(data.anoConclusao, 423, 573, 458, 472, { size: 8, align: "center" });
+  drawBox(data.escolaridade, 94, 154, 448, 468, { size: 8 });
+  drawBox(data.curso, 186, 296, 448, 468, { size: 7.5 });
+  drawBox(data.instituicao, 352, 462, 448, 468, { size: 7.5 });
+  drawBox(data.anoConclusao, 500, 573, 448, 468, { size: 8, align: "center" });
 
-  // Auxílios — sobrescrever "R$ 0,00" existente
+  // Auxílios — sobrescrever quaisquer "R$ 0,00" existentes na área e desenhar valor
   page.drawRectangle({
     x: 108,
-    y: PAGE_H - 493,
-    width: 68,
-    height: 10,
+    y: PAGE_H - 500,
+    width: 180,
+    height: 12,
     color: rgb(1, 1, 1),
   });
   page.drawRectangle({
     x: 375,
-    y: PAGE_H - 493,
-    width: 68,
-    height: 10,
+    y: PAGE_H - 500,
+    width: 180,
+    height: 12,
     color: rgb(1, 1, 1),
   });
   const auxAlim =
     data.recebeAuxAlimentacao === "NÃO" ? "R$ 0,00" : data.valorAuxAlimentacao || "R$ 0,00";
   const auxTransp =
     data.recebeAuxTransporte === "NÃO" ? "R$ 0,00" : data.valorAuxTransporte || "R$ 0,00";
-  drawBox(auxAlim, 110, 178, 483, 493, {
-    size: 7.2,
-    bold: true,
-    align: "center",
-  });
-  drawBox(auxTransp, 377, 445, 483, 493, {
-    size: 7.2,
-    bold: true,
-    align: "center",
-  });
+  drawBox(auxAlim, 111, 288, 488, 500, { size: 7.5, bold: true, align: "left" });
+  drawBox(auxTransp, 378, 555, 488, 500, { size: 7.5, bold: true, align: "left" });
 
-  // Bancários (segunda linha da célula)
-  drawBox(data.banco, 30, 178, 541, 555, { size: 7.5 });
-  drawBox(data.agencia, 178, 244, 541, 555, { size: 8, align: "center" });
-  drawBox(data.agenciaDv || "", 244, 292, 541, 555, { size: 8, align: "center" });
-  drawBox(data.contaCorrente, 292, 420, 541, 555, { size: 8, align: "center" });
-  drawBox(data.contaDv, 420, 463, 541, 555, { size: 8, align: "center" });
+  // Bancários
+  drawBox(data.banco, 148, 188, 529, 543, { size: 7.5 });
+  drawBox(data.agencia, 227, 251, 529, 543, { size: 7.5, align: "center" });
+  drawBox(data.agenciaDv || "", 265, 296, 529, 543, { size: 7.5, align: "center" });
+  drawBox(data.contaCorrente, 378, 390, 529, 543, { size: 7.5, align: "center" });
+  drawBox(data.contaDv, 404, 458, 529, 543, { size: 7.5, align: "center" });
+  if (data.usaTipoOperacao && data.tipoOperacao) {
+    // Impresso à direita do DV da conta corrente — segunda linha da célula
+    drawBox(`Op.: ${data.tipoOperacao}`, 148, 555, 542, 555, {
+      size: 6.8,
+      bold: true,
+    });
+  }
 
-  // Aeroporto
-  drawBox(data.aeroportoEmbarque || "", 30, 573, 580, 594, { size: 8.5 });
+  // Aeroporto — apenas quando aéreo
+  if (data.tipoDeslocamento === "AÉREO" && data.aeroportoEmbarque) {
+    drawBox(data.aeroportoEmbarque, 30, 573, 575, 594, { size: 8 });
+  }
 
-  // Assinatura — Cidade, dia, mês, ano
+  // Assinatura
   const now = new Date();
   const dia = String(now.getDate()).padStart(2, "0");
   const mes = MESES[now.getMonth()];
   const ano = String(now.getFullYear()).slice(-2);
-  draw(data.assinaturaCidadeUf, 350, 704, { maxWidth: 88, size: 6.4, align: "center" });
-  draw(dia, 444, 704, { maxWidth: 18, size: 6.4, align: "center" });
-  draw(mes, 470, 704, { maxWidth: 74, size: 6.4, align: "center" });
-  draw(ano, 555, 704, { maxWidth: 18, size: 6.4, align: "center" });
+  draw(data.assinaturaCidadeUf, 175, 703, { maxWidth: 155, size: 8, align: "center" });
+  draw(dia, 340, 703, { maxWidth: 22, size: 8, align: "center" });
+  draw(mes, 380, 703, { maxWidth: 140, size: 8, align: "center" });
+  draw(ano, 545, 703, { maxWidth: 22, size: 8, align: "center" });
 
   return await pdf.save();
 }

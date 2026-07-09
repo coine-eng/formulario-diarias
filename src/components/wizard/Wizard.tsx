@@ -365,19 +365,16 @@ function SuccessScreen({
           <img src={govLogoAsset.url} alt="Gov.br" className="h-7 w-auto object-contain" />
           <span>Acessar Gov.br</span>
         </a>
-        <p
-          className="text-center text-sm font-semibold"
-          style={{ color: "#FFD700", textShadow: "0 1px 2px rgba(0,0,0,0.35)" }}
-        >
+        <p className="rounded-lg bg-black px-4 py-2 text-center text-sm font-bold text-yellow-300 shadow-md ring-2 ring-yellow-400/70">
           Após baixar o arquivo, acesse o GOV.BR para assinar eletronicamente.
         </p>
       </div>
 
-      <div className="glass-soft flex items-start gap-3 rounded-xl p-4">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-        <p className="text-sm text-muted-foreground">
+      <div className="flex items-start gap-3 rounded-xl border-2 border-yellow-400 bg-black p-4 shadow-md">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-yellow-300" />
+        <p className="text-sm font-semibold text-yellow-100">
           Por questões de segurança e conformidade com a <strong>LGPD (Lei nº 13.709/2018)</strong>,
-          <strong> nenhuma informação foi armazenada</strong>. Os dados existiram apenas
+          <strong className="text-yellow-300"> nenhuma informação foi armazenada</strong>. Os dados existiram apenas
           durante esta sessão e serão descartados ao iniciar uma nova ficha.
         </p>
       </div>

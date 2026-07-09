@@ -1,12 +1,13 @@
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 import { useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { FormField } from "./FormField";
+import { MunicipioSelect } from "./MunicipioSelect";
 import { maskCEP } from "@/lib/masks";
 import type { FormValues } from "@/lib/form-schema";
 
 export function StepFuncionais() {
-  const { register, setValue, watch, formState: { errors } } =
+  const { register, control, setValue, watch, formState: { errors } } =
     useFormContext<FormValues>();
   const [cepLoading, setCepLoading] = useState(false);
   const [cepError, setCepError] = useState<string | null>(null);
@@ -73,16 +74,23 @@ export function StepFuncionais() {
         <FormField
           label="Lotação de origem"
           required
-          placeholder="Ex.: Delegacia Regional"
+          placeholder="Local onde trabalha atualmente"
           {...register("lotacaoOrigem")}
           error={errors.lotacaoOrigem?.message}
         />
-        <FormField
-          label="Cidade de lotação"
-          required
-          placeholder="Ex.: Brasília/DF"
-          {...register("cidadeLotacao")}
-          error={errors.cidadeLotacao?.message}
+        <Controller
+          control={control}
+          name="cidadeLotacao"
+          render={({ field, fieldState }) => (
+            <MunicipioSelect
+              label="Cidade de lotação"
+              required
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="Cidade onde está lotado"
+              error={fieldState.error?.message}
+            />
+          )}
         />
       </div>
 
@@ -127,7 +135,8 @@ export function StepFuncionais() {
           <FormField
             label="Nº"
             required
-            placeholder="Ex.: 150"
+            placeholder="Nº, 0 ou SN"
+            tooltip="Informe o número do imóvel. Aceita 0 ou SN quando sem número."
             {...register("numero")}
             error={errors.numero?.message}
           />
