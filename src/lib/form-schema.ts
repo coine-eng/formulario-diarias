@@ -60,6 +60,21 @@ export const escolaridadeValues = [
   "Pós-Doutorado",
 ] as const;
 
+export const tipoDeslocamentoValues = ["AÉREO", "TERRESTRE", "MEIO PRÓPRIO"] as const;
+
+export const ufValues = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
+  "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO",
+] as const;
+
+export const tipoOperacaoValues = [
+  "001 – Conta Corrente",
+  "002 – Poupança",
+  "003 – Conta de Investimento",
+  "013 – Poupança PF",
+  "023 – Poupança Ouro",
+] as const;
+
 const simNaoSchema = z.enum(["SIM", "NÃO"], {
   message: "Selecione uma opção",
 });
@@ -97,10 +112,12 @@ export const formSchema = z.object({
     .min(1, "Informe o PIS/PASEP")
     .refine((v) => cleanDigits(v).length >= 10, "PIS/PASEP inválido"),
   estadoCivil: z.enum(estadoCivilValues, { message: "Selecione o estado civil" }),
-  identidadeOrgaoUf: requiredStr("Informe RG / Órgão / UF", 40),
+  rgNumero: requiredStr("Informe o número do RG", 20),
+  rgOrgao: requiredStr("Informe o órgão expedidor", 20),
+  rgUf: z.enum(ufValues, { message: "Selecione a UF" }),
   etnia: z.enum(etniaValues, { message: "Selecione a etnia/raça" }),
   nomeMae: nomeSchema,
-  nomePai: nomeSchema,
+  nomePai: z.string().trim().max(120).optional().or(z.literal("")),
   dataNascimento: z
     .string()
     .min(1, "Informe a data de nascimento")
@@ -152,7 +169,15 @@ export const formSchema = z.object({
     .string()
     .refine((v) => cleanDigits(v).length === 8, "CEP inválido"),
   rua: requiredStr("Informe a rua/avenida", 160),
-  numero: requiredStr("Nº", 10),
+  numero: z
+    .string()
+    .trim()
+    .min(1, "Nº obrigatório")
+    .max(10, "Máximo 10 caracteres")
+    .refine(
+      (v) => /^(\d+|0|SN|S\/N|s\/n|sn)$/i.test(v.trim()),
+      "Use número, 0 ou SN",
+    ),
   bairro: requiredStr("Bairro", 80),
   cidadeUf: requiredStr("Cidade/UF", 80),
   complemento: z.string().trim().max(80).optional().or(z.literal("")),
@@ -187,13 +212,52 @@ export const formSchema = z.object({
     .string()
     .refine((v) => cleanDigits(v).length >= 3, "Conta inválida"),
   contaDv: z.string().trim().max(2).min(1, "DV obrigatório"),
+  usaTipoOperacao: z.boolean(),
+  tipoOperacao: z.string().trim().max(80).optional().or(z.literal("")),
 
   // Deslocamento
+  tipoDeslocamento: z.enum(tipoDeslocamentoValues, {
+    message: "Selecione o tipo de deslocamento",
+  }),
   aeroportoEmbarque: z.string().trim().max(160).optional().or(z.literal("")),
 
   // Assinatura
   assinaturaCidadeUf: requiredStr("Cidade/UF", 80),
-});
+})
+  .superRefine((d, ctx) => {
+    if (d.recebeAuxAlimentacao === "SIM") {
+      const num = Number(String(d.valorAuxAlimentacao).replace(/\D/g, "")) / 100;
+      if (!num || num <= 0)
+        ctx.addIssue({
+          code: "custom",
+          path: ["valorAuxAlimentacao"],
+          message: "Informe um valor maior que zero",
+        });
+    }
+    if (d.recebeAuxTransporte === "SIM") {
+      const num = Number(String(d.valorAuxTransporte).replace(/\D/g, "")) / 100;
+      if (!num || num <= 0)
+        ctx.addIssue({
+          code: "custom",
+          path: ["valorAuxTransporte"],
+          message: "Informe um valor maior que zero",
+        });
+    }
+    if (d.tipoDeslocamento === "AÉREO" && (!d.aeroportoEmbarque || !d.aeroportoEmbarque.trim())) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["aeroportoEmbarque"],
+        message: "Selecione o aeroporto de embarque",
+      });
+    }
+    if (d.usaTipoOperacao && (!d.tipoOperacao || !d.tipoOperacao.trim())) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["tipoOperacao"],
+        message: "Informe o tipo de operação",
+      });
+    }
+  });
 
 export type FormValues = z.infer<typeof formSchema>;
 
@@ -205,7 +269,9 @@ export const defaultFormValues: FormValues = {
   cpf: "",
   pisPasep: "",
   estadoCivil: "SOLTEIRO",
-  identidadeOrgaoUf: "",
+  rgNumero: "",
+  rgOrgao: "",
+  rgUf: "" as unknown as (typeof ufValues)[number],
   etnia: "BRANCA",
   nomeMae: "",
   nomePai: "",
@@ -247,6 +313,9 @@ export const defaultFormValues: FormValues = {
   agenciaDv: "",
   contaCorrente: "",
   contaDv: "",
+  usaTipoOperacao: false,
+  tipoOperacao: "",
+  tipoDeslocamento: "" as unknown as (typeof tipoDeslocamentoValues)[number],
   aeroportoEmbarque: "",
   assinaturaCidadeUf: "",
 };
@@ -284,7 +353,9 @@ export const STEPS: {
       "cpf",
       "pisPasep",
       "estadoCivil",
-      "identidadeOrgaoUf",
+      "rgNumero",
+      "rgOrgao",
+      "rgUf",
       "etnia",
       "nomeMae",
       "nomePai",
@@ -343,13 +414,13 @@ export const STEPS: {
     id: "bancarios",
     title: "Dados Bancários",
     subtitle: "Conta corrente do participante",
-    fields: ["banco", "agencia", "agenciaDv", "contaCorrente", "contaDv"],
+    fields: ["banco", "agencia", "agenciaDv", "contaCorrente", "contaDv", "usaTipoOperacao", "tipoOperacao"],
   },
   {
     id: "deslocamento",
     title: "Deslocamento",
-    subtitle: "Aeroporto de embarque",
-    fields: ["aeroportoEmbarque", "assinaturaCidadeUf"],
+    subtitle: "Tipo de deslocamento e assinatura",
+    fields: ["tipoDeslocamento", "aeroportoEmbarque", "assinaturaCidadeUf"],
   },
   {
     id: "revisao",
