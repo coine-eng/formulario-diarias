@@ -1,24 +1,32 @@
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 import { FormField } from "./FormField";
+import { MunicipioSelect } from "./MunicipioSelect";
 import type { FormValues } from "@/lib/form-schema";
 
 export function StepEvento() {
-  const { register, formState: { errors } } = useFormContext<FormValues>();
+  const { register, control, formState: { errors } } = useFormContext<FormValues>();
   return (
     <div className="grid gap-4">
       <FormField
         label="Temática do evento"
-        placeholder="Ex.: Curso de Investigação Criminal"
+        placeholder="Nome do evento que irá participar"
         required
         {...register("tematica")}
         error={errors.tematica?.message}
       />
-      <FormField
-        label="Município de atuação"
-        placeholder="Ex.: Brasília/DF"
-        required
-        {...register("municipioAtuacao")}
-        error={errors.municipioAtuacao?.message}
+      <Controller
+        control={control}
+        name="municipioAtuacao"
+        render={({ field, fieldState }) => (
+          <MunicipioSelect
+            label="Município de atuação"
+            required
+            value={field.value}
+            onChange={field.onChange}
+            placeholder="Local onde ocorrerá o evento"
+            error={fieldState.error?.message}
+          />
+        )}
       />
     </div>
   );
