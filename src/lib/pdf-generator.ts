@@ -198,9 +198,9 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   if (data.emailInstitucional)
     drawBox(data.emailInstitucional, 405, 573, 368, 382, { size: 8.5 });
 
-  // Lotação (abaixo do rótulo) + Cidade de Lotação (inline após ":")
-  drawBox(data.lotacaoOrigem, 30, 300, 394, 400, { size: 7.5 });
-  drawBox(data.cidadeLotacao, 391, 573, 384, 397, { size: 8 });
+  // Lotação e Cidade de Lotação — inline após os dois pontos (caixa baixa)
+  drawBox(data.lotacaoOrigem, 124, 300, 384, 396, { size: 8 });
+  drawBox(data.cidadeLotacao, 391, 573, 384, 396, { size: 8 });
 
   // Endereço
   drawBox(data.cep, 47, 132, 413, 427, { size: 8, align: "center" });
@@ -242,8 +242,8 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawBox(data.banco, 30, 186, 558, 571, { size: 9 });
   drawBox(data.agencia, 189, 249, 558, 571, { size: 8.5, align: "center" });
   if (data.agenciaDv) drawBox(data.agenciaDv, 251, 296, 558, 571, { size: 8.5, align: "center" });
-  drawBox(data.contaCorrente, 340, 396, 543, 557, { size: 8.5, align: "center" });
-  drawBox(data.contaDv, 411, 431, 543, 557, { size: 8.5, align: "center" });
+  drawBox(data.contaCorrente, 380, 393, 543, 557, { size: 8.5, align: "center" });
+  drawBox(data.contaDv, 413, 431, 543, 557, { size: 8.5, align: "center" });
   if (data.usaTipoOperacao && data.tipoOperacao) {
     // Impresso na coluna OPERAÇÃO: (x ≈ 431-573, top 545)
     drawBox(data.tipoOperacao, 481, 573, 543, 557, { size: 8, bold: true });
