@@ -56,7 +56,8 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const page = pdf.getPages()[0];
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const color = rgb(0.05, 0.1, 0.35);
+  // Todos os dados dinâmicos em vermelho institucional (#C00000)
+  const color = rgb(0.75, 0, 0);
 
   const draw = (
     text: string,
@@ -155,82 +156,78 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   };
 
   // ============================================================
-  // COORDENADAS RECALCULADAS PARA nova_ficha.pdf
-  // Cada célula abaixo corresponde a um campo do template oficial.
-  // Baseline vertical centrado; auto-fit reduz fonte se necessário.
+  // COORDENADAS — Nova_ficha_02.pdf (template oficial atualizado)
+  // Rótulos permanecem intactos no template. Valores dinâmicos
+  // renderizados em vermelho, dentro dos limites físicos das caixas.
   // ============================================================
 
-  // Evento
-  drawBox(data.tematica, 75, 573, 120, 136, { size: 9 });
-  drawBox(data.municipioAtuacao, 137, 573, 137, 152, { size: 9 });
+  // Dados do Evento — valor inline após ":"
+  drawBox(data.tematica, 78, 573, 118, 132, { size: 9 });
+  drawBox(data.municipioAtuacao, 137, 573, 134, 148, { size: 9 });
 
-  // Pessoais — Nome completo
-  drawBox(data.nomeCompleto, 108, 573, 166, 181, { size: 9 });
-
-  // Linha: Nome ident / CPF / PIS / (Estado civil ocupa a coluna à direita com checkboxes)
-  drawBox(data.nomeIdentificacao, 138, 214, 181, 195, { size: 7.5 });
-  drawBox(data.cpf, 236, 308, 181, 195, { size: 7.5, align: "center" });
-  drawBox(data.pisPasep, 355, 458, 181, 195, { size: 7.5, align: "center" });
+  // Dados Pessoais
+  drawBox(data.nomeCompleto, 110, 573, 163, 177, { size: 9 });
+  drawBox(data.nomeIdentificacao, 140, 214, 178, 192, { size: 8 });
+  drawBox(data.cpf, 238, 308, 178, 192, { size: 8, align: "center" });
+  drawBox(data.pisPasep, 357, 420, 178, 192, { size: 8, align: "center" });
   check(`estado:${data.estadoCivil}`);
 
   // RG / Órgão / UF — concatenado
   const rgLine = [data.rgNumero, data.rgOrgao, data.rgUf].filter(Boolean).join("/");
-  drawBox(rgLine, 145, 266, 216, 236, { size: 7.5, align: "center" });
+  drawBox(rgLine, 147, 264, 213, 227, { size: 8, align: "center" });
   check(`etnia:${data.etnia}`);
 
-  // Nome da mãe / Nome do pai
-  drawBox(data.nomeMae, 94, 298, 238, 258, { size: 7.5 });
-  if (data.nomePai) drawBox(data.nomePai, 359, 573, 238, 258, { size: 7.5 });
+  // Nome mãe / pai
+  drawBox(data.nomeMae, 97, 296, 235, 249, { size: 8 });
+  if (data.nomePai) drawBox(data.nomePai, 361, 573, 235, 249, { size: 8 });
 
   // Data / Naturalidade / Sexo
-  drawBox(fmtDateBR(data.dataNascimento), 125, 216, 260, 276, { size: 7.5, align: "center" });
-  drawBox(data.naturalidade, 285, 394, 260, 276, { size: 7.5, align: "center" });
+  drawBox(fmtDateBR(data.dataNascimento), 129, 214, 257, 271, { size: 8, align: "center" });
+  drawBox(data.naturalidade, 287, 394, 257, 271, { size: 8, align: "center" });
   check(`sexo:${data.sexo}`);
 
-  // Email / Telefone
-  drawBox(data.emailPessoal, 99, 308, 277, 291, { size: 7.5 });
-  drawBox(data.telefone, 355, 573, 277, 291, { size: 7.5, align: "center" });
+  // Contato
+  drawBox(data.emailPessoal, 102, 308, 285, 299, { size: 8 });
+  drawBox(data.telefone, 357, 573, 285, 299, { size: 8, align: "center" });
+  drawBox(data.nomeContatoEmergencia, 119, 214, 313, 327, { size: 8 });
+  drawBox(data.telefoneContatoEmergencia, 322, 573, 313, 327, { size: 8, align: "center" });
 
-  // Contato emergência
-  drawBox(data.nomeContatoEmergencia, 115, 216, 305, 330, { size: 7.5 });
-  drawBox(data.telefoneContatoEmergencia, 320, 573, 305, 330, { size: 7.5, align: "center" });
-
-  // Funcionais
-  drawBox(data.orgaoOrigem, 30, 226, 347, 368, { size: 7.5 });
-  drawBox(data.cargo, 226, 404, 347, 368, { size: 7.5 });
+  // Dados Funcionais — valores posicionados ABAIXO do rótulo (spec)
+  drawBox(data.orgaoOrigem, 30, 226, 368, 382, { size: 9 });
+  drawBox(data.cargo, 232, 402, 368, 382, { size: 9 });
   if (data.emailInstitucional)
-    drawBox(data.emailInstitucional, 404, 573, 347, 368, { size: 7.5 });
+    drawBox(data.emailInstitucional, 405, 573, 368, 382, { size: 8.5 });
 
-  drawBox(data.lotacaoOrigem, 30, 300, 369, 385, { size: 7.5 });
-  drawBox(data.cidadeLotacao, 389, 573, 369, 385, { size: 7.5, align: "center" });
+  // Lotação (abaixo do rótulo) + Cidade de Lotação (inline após ":")
+  drawBox(data.lotacaoOrigem, 30, 300, 394, 400, { size: 7.5 });
+  drawBox(data.cidadeLotacao, 391, 573, 384, 397, { size: 8 });
 
   // Endereço
-  drawBox(data.cep, 47, 132, 400, 416, { size: 7.5, align: "center" });
-  drawBox(data.rua, 194, 462, 400, 416, { size: 7.5 });
-  drawBox(data.numero, 476, 573, 400, 416, { size: 7.5, align: "center" });
+  drawBox(data.cep, 47, 132, 413, 427, { size: 8, align: "center" });
+  drawBox(data.rua, 197, 421, 413, 427, { size: 8 });
+  drawBox(data.numero, 439, 573, 413, 427, { size: 8, align: "center" });
+  drawBox(data.bairro, 65, 214, 429, 443, { size: 8 });
+  drawBox(data.cidadeUf, 265, 392, 429, 443, { size: 8, align: "center" });
+  if (data.complemento) drawBox(data.complemento, 464, 573, 429, 443, { size: 8 });
 
-  drawBox(data.bairro, 62, 216, 417, 433, { size: 7.5 });
-  drawBox(data.cidadeUf, 265, 394, 417, 433, { size: 7.5, align: "center" });
-  if (data.complemento) drawBox(data.complemento, 464, 573, 417, 433, { size: 7.5 });
+  // Dados Acadêmicos — todos abaixo do rótulo
+  drawBox(data.escolaridade, 30, 154, 475, 488, { size: 8.5 });
+  drawBox(data.curso, 156, 294, 475, 488, { size: 8 });
+  drawBox(data.instituicao, 298, 421, 475, 488, { size: 8 });
+  drawBox(data.anoConclusao, 425, 573, 475, 488, { size: 9, align: "center" });
 
-  // Acadêmicos
-  drawBox(data.escolaridade, 94, 154, 448, 468, { size: 8 });
-  drawBox(data.curso, 186, 296, 448, 468, { size: 7.5 });
-  drawBox(data.instituicao, 352, 462, 448, 468, { size: 7.5 });
-  drawBox(data.anoConclusao, 500, 573, 448, 468, { size: 8, align: "center" });
-
-  // Auxílios — sobrescrever quaisquer "R$ 0,00" existentes na área e desenhar valor
+  // Auxílios — cobrir "R$ 0,00" impresso no template e imprimir valor
   page.drawRectangle({
-    x: 108,
-    y: PAGE_H - 500,
-    width: 180,
+    x: 111,
+    y: PAGE_H - 515,
+    width: 178,
     height: 12,
     color: rgb(1, 1, 1),
   });
   page.drawRectangle({
-    x: 375,
-    y: PAGE_H - 500,
-    width: 180,
+    x: 378,
+    y: PAGE_H - 515,
+    width: 178,
     height: 12,
     color: rgb(1, 1, 1),
   });
@@ -238,37 +235,36 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
     data.recebeAuxAlimentacao === "NÃO" ? "R$ 0,00" : data.valorAuxAlimentacao || "R$ 0,00";
   const auxTransp =
     data.recebeAuxTransporte === "NÃO" ? "R$ 0,00" : data.valorAuxTransporte || "R$ 0,00";
-  drawBox(auxAlim, 111, 288, 488, 500, { size: 7.5, bold: true, align: "left" });
-  drawBox(auxTransp, 378, 555, 488, 500, { size: 7.5, bold: true, align: "left" });
+  drawBox(auxAlim, 113, 288, 503, 515, { size: 8.5, bold: true });
+  drawBox(auxTransp, 380, 555, 503, 515, { size: 8.5, bold: true });
 
-  // Bancários
-  drawBox(data.banco, 148, 188, 529, 543, { size: 7.5 });
-  drawBox(data.agencia, 227, 251, 529, 543, { size: 7.5, align: "center" });
-  drawBox(data.agenciaDv || "", 265, 296, 529, 543, { size: 7.5, align: "center" });
-  drawBox(data.contaCorrente, 378, 390, 529, 543, { size: 7.5, align: "center" });
-  drawBox(data.contaDv, 404, 458, 529, 543, { size: 7.5, align: "center" });
+  // Dados Bancários — Banco/Agência/DV abaixo do rótulo; Conta e DV inline após ":"
+  drawBox(data.banco, 30, 186, 558, 571, { size: 9 });
+  drawBox(data.agencia, 189, 249, 558, 571, { size: 8.5, align: "center" });
+  if (data.agenciaDv) drawBox(data.agenciaDv, 251, 296, 558, 571, { size: 8.5, align: "center" });
+  drawBox(data.contaCorrente, 340, 396, 543, 557, { size: 8.5, align: "center" });
+  drawBox(data.contaDv, 411, 431, 543, 557, { size: 8.5, align: "center" });
   if (data.usaTipoOperacao && data.tipoOperacao) {
-    // Impresso à direita do DV da conta corrente — segunda linha da célula
-    drawBox(`Op.: ${data.tipoOperacao}`, 148, 555, 542, 555, {
-      size: 6.8,
-      bold: true,
-    });
+    // Impresso na coluna OPERAÇÃO: (x ≈ 431-573, top 545)
+    drawBox(data.tipoOperacao, 481, 573, 543, 557, { size: 8, bold: true });
   }
 
-  // Aeroporto — apenas quando aéreo
+  // Aeroporto — apenas quando aéreo, abaixo do texto "dispensa o preenchimento."
   if (data.tipoDeslocamento === "AÉREO" && data.aeroportoEmbarque) {
-    drawBox(data.aeroportoEmbarque, 30, 573, 575, 594, { size: 8 });
+    drawBox(data.aeroportoEmbarque, 30, 573, 600, 613, { size: 9 });
   }
 
-  // Assinatura
+  // Assinatura — sobre as linhas do template
+  // Linha de assinatura: top ≈ 737.9. Cidade/UF: x 341-434; Dia: 436-452;
+  // Mês: 464-547; Ano (2 dígitos após "20"): 555-568.
   const now = new Date();
   const dia = String(now.getDate()).padStart(2, "0");
   const mes = MESES[now.getMonth()];
   const ano = String(now.getFullYear()).slice(-2);
-  draw(data.assinaturaCidadeUf, 175, 703, { maxWidth: 155, size: 8, align: "center" });
-  draw(dia, 340, 703, { maxWidth: 22, size: 8, align: "center" });
-  draw(mes, 380, 703, { maxWidth: 140, size: 8, align: "center" });
-  draw(ano, 545, 703, { maxWidth: 22, size: 8, align: "center" });
+  drawBox(data.assinaturaCidadeUf, 341, 434, 728, 738, { size: 8, align: "center" });
+  drawBox(dia, 436, 452, 728, 738, { size: 9, align: "center" });
+  drawBox(mes, 464, 547, 728, 738, { size: 9, align: "center" });
+  drawBox(ano, 555, 568, 728, 738, { size: 9, align: "center" });
 
   return await pdf.save();
 }
