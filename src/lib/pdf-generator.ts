@@ -6,20 +6,20 @@ const PAGE_H = 842.04;
 const MIN_SIZE = 5.2;
 const PAD = 3;
 
-// Position of each open-paren "(" from new template (top-based coords).
-// Derived via pdfplumber word extraction on nova_ficha.pdf.
+// Checkbox positions (top-based coords) — measured from open-paren "(" glyphs
+// in the official template Nova_ficha_02.pdf.
 const CHECK: Record<string, { x: number; top: number }> = {
-  "estado:SOLTEIRO":   { x: 522, top: 183 },
-  "estado:CASADO":     { x: 470, top: 194 },
-  "estado:DIVORCIADO": { x: 511, top: 194 },
-  "estado:SEPARADO":   { x: 468, top: 205 },
-  "estado:VIÚVO":      { x: 525, top: 205 },
-  "etnia:BRANCA":      { x: 319, top: 217 },
-  "etnia:PRETA":       { x: 371, top: 217 },
+  "estado:SOLTEIRO":   { x: 484, top: 183 },
+  "estado:CASADO":     { x: 535, top: 183 },
+  "estado:DIVORCIADO": { x: 455, top: 194 },
+  "estado:SEPARADO":   { x: 515, top: 194 },
+  "estado:VIÚVO":      { x: 424, top: 205 },
+  "etnia:BRANCA":      { x: 323, top: 217 },
+  "etnia:PRETA":       { x: 373, top: 217 },
   "etnia:PARDA":       { x: 415, top: 217 },
-  "etnia:AMARELA":     { x: 460, top: 217 },
+  "etnia:AMARELA":     { x: 461, top: 217 },
   "etnia:INDÍGENA":    { x: 517, top: 217 },
-  "sexo:FEMININO":     { x: 420, top: 261 },
+  "sexo:FEMININO":     { x: 421, top: 261 },
   "sexo:MASCULINO":    { x: 494, top: 261 },
 };
 
