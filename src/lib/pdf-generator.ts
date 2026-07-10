@@ -242,8 +242,9 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawBox(data.banco, 30, 186, 558, 571, { size: 9 });
   drawBox(data.agencia, 189, 249, 558, 571, { size: 8.5, align: "center" });
   if (data.agenciaDv) drawBox(data.agenciaDv, 251, 296, 558, 571, { size: 8.5, align: "center" });
-  drawBox(data.contaCorrente, 380, 393, 543, 557, { size: 8.5, align: "center" });
-  drawBox(data.contaDv, 413, 431, 543, 557, { size: 8.5, align: "center" });
+  // Espaço nativo do template é bem estreito; auto-fit reduz até caber.
+  drawBox(data.contaCorrente, 380, 396, 543, 557, { size: 8, align: "left" });
+  drawBox(data.contaDv, 411, 429, 543, 557, { size: 8, align: "center" });
   if (data.usaTipoOperacao && data.tipoOperacao) {
     // Impresso na coluna OPERAÇÃO: (x ≈ 431-573, top 545)
     drawBox(data.tipoOperacao, 481, 573, 543, 557, { size: 8, bold: true });
