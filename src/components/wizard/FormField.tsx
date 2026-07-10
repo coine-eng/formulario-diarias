@@ -44,6 +44,7 @@ export const FormField = forwardRef<HTMLInputElement, Props>(function FormField(
             "h-11 w-full rounded-lg border border-input bg-input/40 px-3 text-sm text-foreground",
             "placeholder:text-muted-foreground/60",
             "outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/40",
+            "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-input/10 disabled:text-muted-foreground",
             error && "border-destructive focus:border-destructive focus:ring-destructive/30",
             className,
           )}
