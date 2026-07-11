@@ -56,8 +56,8 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const page = pdf.getPages()[0];
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  // Todos os dados dinâmicos em vermelho institucional (#C00000)
-  const color = rgb(0.75, 0, 0);
+  // Todos os dados dinâmicos em preto (#000000)
+  const color = rgb(0, 0, 0);
 
   const draw = (
     text: string,
@@ -238,16 +238,15 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawBox(auxAlim, 113, 288, 503, 515, { size: 8.5, bold: true });
   drawBox(auxTransp, 380, 555, 503, 515, { size: 8.5, bold: true });
 
-  // Dados Bancários — Banco/Agência/DV abaixo do rótulo; Conta e DV inline após ":"
-  drawBox(data.banco, 30, 186, 558, 571, { size: 9 });
-  drawBox(data.agencia, 189, 249, 558, 571, { size: 8.5, align: "center" });
-  if (data.agenciaDv) drawBox(data.agenciaDv, 251, 296, 558, 571, { size: 8.5, align: "center" });
-  // Espaço nativo do template é bem estreito; auto-fit reduz até caber.
-  drawBox(data.contaCorrente, 380, 396, 543, 557, { size: 8, align: "left" });
-  drawBox(data.contaDv, 411, 429, 543, 557, { size: 8, align: "center" });
-  if (data.usaTipoOperacao && data.tipoOperacao) {
-    // Impresso na coluna OPERAÇÃO: (x ≈ 431-573, top 545)
-    drawBox(data.tipoOperacao, 481, 573, 543, 557, { size: 8, bold: true });
+  // Dados Bancários — todos os valores impressos INLINE, após os dois pontos,
+  // na mesma linha dos rótulos (top ≈ 537.6 no template oficial).
+  drawBox(data.banco, 147, 187, 533, 547, { size: 8, align: "left" });
+  drawBox(data.agencia, 230, 250, 533, 547, { size: 8, align: "center" });
+  if (data.agenciaDv) drawBox(data.agenciaDv, 267, 299, 533, 547, { size: 8, align: "center" });
+  drawBox(data.contaCorrente, 380, 404, 533, 547, { size: 8, align: "left" });
+  drawBox(data.contaDv, 422, 450, 533, 547, { size: 8, align: "center" });
+  if (data.tipoOperacao) {
+    drawBox(data.tipoOperacao, 502, 573, 533, 547, { size: 8, align: "left" });
   }
 
   // Aeroporto — apenas quando aéreo, abaixo do texto "dispensa o preenchimento."
