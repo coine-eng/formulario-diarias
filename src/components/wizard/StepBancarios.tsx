@@ -1,21 +1,30 @@
+import { useEffect } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { AlertTriangle } from "lucide-react";
 import { FormField } from "./FormField";
 import { BancoSelect } from "./BancoSelect";
-import { tipoOperacaoValues, type FormValues } from "@/lib/form-schema";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { AlertCircle } from "lucide-react";
+import { cleanDigits, type FormValues } from "@/lib/form-schema";
 
 export function StepBancarios() {
-  const { register, control, watch, setValue, formState: { errors } } = useFormContext<FormValues>();
-  const usaTipoOperacao = watch("usaTipoOperacao");
+  const { register, control, watch, setValue, formState: { errors } } =
+    useFormContext<FormValues>();
+  const banco = watch("banco");
+  const isCaixa = !!banco && banco.trim().startsWith("104");
+
+  // Ao trocar o banco, limpa o Tipo de Operação quando não for Caixa
+  useEffect(() => {
+    if (!isCaixa && watch("tipoOperacao")) {
+      setValue("tipoOperacao", "", { shouldValidate: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCaixa]);
+
+  const onlyDigits =
+    (name: "agencia" | "agenciaDv" | "contaCorrente" | "contaDv" | "tipoOperacao", max: number) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setValue(name, cleanDigits(e.target.value).slice(0, max), { shouldValidate: true });
+    };
+
   return (
     <div className="grid gap-4">
       <div className="flex items-start gap-3 rounded-xl border-2 border-yellow-400 bg-black p-4 text-sm">
@@ -25,6 +34,8 @@ export function StepBancarios() {
           do participante</strong>. Não são aceitas contas conjuntas ou poupança.
         </p>
       </div>
+
+      {/* Linha 1: Banco / Agência / DV */}
       <div className="grid gap-4 md:grid-cols-6">
         <div className="md:col-span-3">
           <Controller
@@ -47,7 +58,8 @@ export function StepBancarios() {
             required
             placeholder="Ex.: 1234"
             inputMode="numeric"
-            {...register("agencia")}
+            value={watch("agencia") ?? ""}
+            onChange={onlyDigits("agencia", 10)}
             error={errors.agencia?.message}
           />
         </div>
@@ -56,16 +68,22 @@ export function StepBancarios() {
           hint="Opcional"
           placeholder="Ex.: 0"
           inputMode="numeric"
-          {...register("agenciaDv")}
+          value={watch("agenciaDv") ?? ""}
+          onChange={onlyDigits("agenciaDv", 2)}
           error={errors.agenciaDv?.message}
         />
+      </div>
+
+      {/* Linha 2: Conta Corrente / DV / Tipo de Operação */}
+      <div className="grid gap-4 md:grid-cols-6">
         <div className="md:col-span-3">
           <FormField
             label="Conta corrente"
             required
-            placeholder="Ex.: 123456-7"
+            placeholder="Ex.: 1234567"
             inputMode="numeric"
-            {...register("contaCorrente")}
+            value={watch("contaCorrente") ?? ""}
+            onChange={onlyDigits("contaCorrente", 20)}
             error={errors.contaCorrente?.message}
           />
         </div>
@@ -74,51 +92,28 @@ export function StepBancarios() {
           required
           placeholder="Ex.: 7"
           inputMode="numeric"
-          {...register("contaDv")}
+          value={watch("contaDv") ?? ""}
+          onChange={onlyDigits("contaDv", 2)}
           error={errors.contaDv?.message}
         />
-        <div className="md:col-span-2 flex flex-col justify-end gap-2">
-          <label className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-foreground">
-            <input
-              type="checkbox"
-              checked={!!usaTipoOperacao}
-              onChange={(e) => {
-                setValue("usaTipoOperacao", e.target.checked, { shouldValidate: true });
-                if (!e.target.checked) setValue("tipoOperacao", "");
-              }}
-              className="h-4 w-4 accent-primary"
-            />
-            Utiliza Tipo de Operação
-          </label>
+        <div className="md:col-span-2">
+          <FormField
+            label="Tipo de operação"
+            required={isCaixa}
+            placeholder={isCaixa ? "Ex.: 013" : "Somente para a Caixa"}
+            inputMode="numeric"
+            disabled={!isCaixa}
+            title="O campo Tipo de Operação é utilizado apenas para contas da Caixa Econômica Federal."
+            tooltip={
+              isCaixa
+                ? "Código da operação da conta na Caixa (ex.: 013 – Poupança)."
+                : "O campo Tipo de Operação é utilizado apenas para contas da Caixa Econômica Federal."
+            }
+            value={watch("tipoOperacao") ?? ""}
+            onChange={onlyDigits("tipoOperacao", 4)}
+            error={errors.tipoOperacao?.message}
+          />
         </div>
-        {usaTipoOperacao && (
-          <div className="md:col-span-6 flex flex-col gap-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Tipo de operação<span className="ml-0.5 text-destructive">*</span>
-            </Label>
-            <Controller
-              control={control}
-              name="tipoOperacao"
-              render={({ field }) => (
-                <Select value={field.value || undefined} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-11 rounded-lg border-input bg-input/40">
-                    <SelectValue placeholder="Selecione o tipo de operação" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {tipoOperacaoValues.map((op) => (
-                      <SelectItem key={op} value={op}>{op}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.tipoOperacao?.message && (
-              <p className="flex items-center gap-1 text-xs font-medium text-destructive">
-                <AlertCircle className="h-3.5 w-3.5" /> {errors.tipoOperacao.message}
-              </p>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );
