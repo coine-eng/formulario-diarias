@@ -206,14 +206,30 @@ export const formSchema = z.object({
   banco: requiredStr("Banco / Código do banco", 80),
   agencia: z
     .string()
-    .refine((v) => cleanDigits(v).length >= 3, "Agência inválida"),
-  agenciaDv: z.string().trim().max(2).optional().or(z.literal("")),
+    .refine((v) => /^\d{3,10}$/.test(v), "Agência inválida (apenas números)"),
+  agenciaDv: z
+    .string()
+    .trim()
+    .max(2)
+    .refine((v) => v === "" || /^\d{1,2}$/.test(v), "DV inválido")
+    .optional()
+    .or(z.literal("")),
   contaCorrente: z
     .string()
-    .refine((v) => cleanDigits(v).length >= 3, "Conta inválida"),
-  contaDv: z.string().trim().max(2).min(1, "DV obrigatório"),
-  usaTipoOperacao: z.boolean(),
-  tipoOperacao: z.string().trim().max(80).optional().or(z.literal("")),
+    .refine((v) => /^\d{3,20}$/.test(v), "Conta inválida (apenas números)"),
+  contaDv: z
+    .string()
+    .trim()
+    .min(1, "DV obrigatório")
+    .max(2)
+    .refine((v) => /^\d{1,2}$/.test(v), "DV inválido"),
+  tipoOperacao: z
+    .string()
+    .trim()
+    .max(4)
+    .refine((v) => v === "" || /^\d{1,4}$/.test(v), "Apenas números")
+    .optional()
+    .or(z.literal("")),
 
   // Deslocamento
   tipoDeslocamento: z.enum(tipoDeslocamentoValues, {
@@ -250,11 +266,15 @@ export const formSchema = z.object({
         message: "Selecione o aeroporto de embarque",
       });
     }
-    if (d.usaTipoOperacao && (!d.tipoOperacao || !d.tipoOperacao.trim())) {
+    if (
+      d.banco &&
+      d.banco.trim().startsWith("104") &&
+      (!d.tipoOperacao || !d.tipoOperacao.trim())
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["tipoOperacao"],
-        message: "Informe o tipo de operação",
+        message: "Informe o tipo de operação (obrigatório para a Caixa)",
       });
     }
   });
@@ -313,7 +333,6 @@ export const defaultFormValues: FormValues = {
   agenciaDv: "",
   contaCorrente: "",
   contaDv: "",
-  usaTipoOperacao: false,
   tipoOperacao: "",
   tipoDeslocamento: "" as unknown as (typeof tipoDeslocamentoValues)[number],
   aeroportoEmbarque: "",
@@ -414,7 +433,7 @@ export const STEPS: {
     id: "bancarios",
     title: "Dados Bancários",
     subtitle: "Conta corrente do participante",
-    fields: ["banco", "agencia", "agenciaDv", "contaCorrente", "contaDv", "usaTipoOperacao", "tipoOperacao"],
+    fields: ["banco", "agencia", "agenciaDv", "contaCorrente", "contaDv", "tipoOperacao"],
   },
   {
     id: "deslocamento",
