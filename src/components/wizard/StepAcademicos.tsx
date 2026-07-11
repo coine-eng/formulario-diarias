@@ -1,5 +1,6 @@
 import { Controller, useFormContext } from "react-hook-form";
 import { FormField } from "./FormField";
+import { CursoAutocomplete } from "./CursoAutocomplete";
 import { maskYear } from "@/lib/masks";
 import { escolaridadeValues, type FormValues } from "@/lib/form-schema";
 import { Label } from "@/components/ui/label";
@@ -15,6 +16,7 @@ import { AlertCircle } from "lucide-react";
 export function StepAcademicos() {
   const { register, control, setValue, watch, formState: { errors } } =
     useFormContext<FormValues>();
+  void register;
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 md:grid-cols-2">
@@ -50,12 +52,18 @@ export function StepAcademicos() {
             </p>
           )}
         </div>
-        <FormField
-          label="Curso"
-          required
-          placeholder="Ex.: Geografia – Bacharelado"
-          {...register("curso")}
-          error={errors.curso?.message}
+        <Controller
+          control={control}
+          name="curso"
+          render={({ field }) => (
+            <CursoAutocomplete
+              label="Curso"
+              required
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              error={errors.curso?.message}
+            />
+          )}
         />
         <FormField
           label="Instituição"
