@@ -100,13 +100,13 @@ export function StepBancarios() {
           <FormField
             label="Tipo de operação"
             required={isCaixa}
-            placeholder={isCaixa ? "Ex.: 013" : "Somente para a Caixa"}
+            placeholder={isCaixa ? "Ex.: 001" : "Somente para a Caixa"}
             inputMode="numeric"
             disabled={!isCaixa}
             title="O campo Tipo de Operação é utilizado apenas para contas da Caixa Econômica Federal."
             tooltip={
               isCaixa
-                ? "Código da operação da conta na Caixa (ex.: 013 – Poupança)."
+                ? "Código da operação da conta na Caixa (ex.: 001 – Conta Corrente PF)."
                 : "O campo Tipo de Operação é utilizado apenas para contas da Caixa Econômica Federal."
             }
             value={watch("tipoOperacao") ?? ""}

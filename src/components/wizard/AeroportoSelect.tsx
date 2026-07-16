@@ -69,32 +69,50 @@ export function AeroportoSelect({ label, value, onChange, required, disabled, er
           <Command shouldFilter={false}>
             <CommandInput placeholder="Buscar por cidade, nome ou IATA…" value={query} onValueChange={setQuery} />
             <CommandList>
-              <CommandEmpty>Nenhum aeroporto encontrado.</CommandEmpty>
-              <CommandGroup>
-                {filtered.map((a) => {
-                  const label = `${a.nome} - ${a.iata}`;
-                  const selected = value === label;
-                  return (
-                    <CommandItem
-                      key={a.iata}
-                      value={label}
-                      onSelect={() => {
-                        onChange(label);
-                        setOpen(false);
-                      }}
-                    >
-                      <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
-                      <div className="flex flex-col">
-                        <span className="truncate text-sm">
-                          <span className="font-mono mr-2 text-xs text-muted-foreground">{a.iata}</span>
-                          {a.nome}
-                        </span>
-                        <span className="truncate text-[11px] text-muted-foreground">{a.cidadeUf}</span>
-                      </div>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
+              {filtered.length === 0 && query.trim() ? (
+                <CommandGroup>
+                  <CommandItem
+                    value={query.trim()}
+                    onSelect={() => {
+                      onChange(query.trim());
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                  >
+                    <Check className={cn("mr-2 h-4 w-4", value === query.trim() ? "opacity-100" : "opacity-0")} />
+                    <span className="truncate">Usar "<strong>{query.trim()}</strong>"</span>
+                  </CommandItem>
+                </CommandGroup>
+              ) : (
+                <>
+                  <CommandEmpty>Nenhum aeroporto encontrado.</CommandEmpty>
+                  <CommandGroup>
+                    {filtered.map((a) => {
+                      const label = `${a.nome} - ${a.iata}`;
+                      const selected = value === label;
+                      return (
+                        <CommandItem
+                          key={a.iata}
+                          value={label}
+                          onSelect={() => {
+                            onChange(label);
+                            setOpen(false);
+                          }}
+                        >
+                          <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
+                          <div className="flex flex-col">
+                            <span className="truncate text-sm">
+                              <span className="font-mono mr-2 text-xs text-muted-foreground">{a.iata}</span>
+                              {a.nome}
+                            </span>
+                            <span className="truncate text-[11px] text-muted-foreground">{a.cidadeUf}</span>
+                          </div>
+                        </CommandItem>
+                      );
+                    })}
+                  </CommandGroup>
+                </>
+              )}
             </CommandList>
           </Command>
         </PopoverContent>

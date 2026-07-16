@@ -52,14 +52,14 @@ export function StepFuncionais() {
         <FormField
           label="Órgão de origem"
           required
-          placeholder="Ex.: Polícia Civil do Estado"
+          placeholder="Ex.: CBMRN"
           {...register("orgaoOrigem")}
           error={errors.orgaoOrigem?.message}
         />
         <FormField
           label="Cargo / Posto / Graduação / Função"
           required
-          placeholder="Ex.: Investigador de Polícia"
+          placeholder="Ex.: 3º SgtBM"
           {...register("cargo")}
           error={errors.cargo?.message}
         />

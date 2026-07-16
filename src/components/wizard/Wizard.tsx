@@ -45,6 +45,7 @@ export function Wizard() {
   const [phase, setPhase] = useState<Phase>("form");
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [theme, setTheme] = useState<"navy" | "gray">("navy");
+  const [validationError, setValidationError] = useState<string | null>(null);
   const pdfBlobRef = useRef<Blob | null>(null);
 
   const methods = useForm<FormValues>({
@@ -95,6 +96,27 @@ export function Wizard() {
   const handleBack = () => setCurrentIdx((i) => Math.max(0, i - 1));
 
   const handleGenerate = async () => {
+    setValidationError(null);
+
+    // Validate every step that has fields before generating the PDF
+    const stepsWithFields = STEPS.filter((s) => s.fields.length > 0);
+    const failedSteps: string[] = [];
+
+    for (const step of stepsWithFields) {
+      const ok = await trigger(step.fields as (keyof FormValues)[], { shouldFocus: false });
+      if (!ok) failedSteps.push(step.title);
+    }
+
+    if (failedSteps.length > 0) {
+      // Navigate to the first step with errors
+      const firstFailedIdx = STEPS.findIndex((s) => failedSteps.includes(s.title));
+      if (firstFailedIdx >= 0) setCurrentIdx(firstFailedIdx);
+      setValidationError(
+        `Preencha os campos obrigatórios antes de gerar o PDF. Etapas com pendências: ${failedSteps.join(", ")}.`
+      );
+      return;
+    }
+
     setGenerating(true);
     try {
       const values = getValues();
@@ -114,10 +136,31 @@ export function Wizard() {
 
   const handleDownload = () => {
     if (!pdfBlobRef.current) return;
+    const v = getValues();
+    const slug = (s: string) =>
+      (s ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2, "0");
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const aaaa = today.getFullYear();
+    const filename = [
+      `${aaaa}-${mm}-${dd}`,
+      slug(v.tematica),
+      slug(v.cargo),
+      slug(v.nomeCompleto),
+      slug(v.lotacaoOrigem),
+    ]
+      .filter(Boolean)
+      .join("-") + ".pdf";
     const url = URL.createObjectURL(pdfBlobRef.current);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "ficha-inscricao-senasp.pdf";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -247,37 +290,45 @@ export function Wizard() {
                     Próximo <ArrowRight className="h-4 w-4" />
                   </button>
                 ) : (
-                  <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                    <label className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs font-medium text-foreground">
-                      <input
-                        type="checkbox"
-                        checked={confirmed}
-                        onChange={(e) => setConfirmed(e.target.checked)}
-                        className="h-4 w-4 accent-primary"
-                      />
-                      Confirmo que todos os dados estão corretos
-                    </label>
-                    <button
-                      type="button"
-                      onClick={handleGenerate}
-                      disabled={!confirmed || generating}
-                      className={cn(
-                        "btn-shine flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold text-white transition",
-                        confirmed
-                          ? "bg-destructive pulse-ready"
-                          : "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {generating ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" /> Gerando…
-                        </>
-                      ) : (
-                        <>
-                          <FileText className="h-4 w-4" /> Gerar Ficha em PDF
-                        </>
-                      )}
-                    </button>
+                  <div className="flex flex-col items-stretch gap-3">
+                    {validationError && (
+                      <div className="flex items-start gap-2 rounded-lg border border-red-500 bg-red-950/60 px-4 py-3 text-sm font-medium text-red-300">
+                        <span className="mt-0.5 shrink-0 text-red-400">⚠</span>
+                        <span>{validationError}</span>
+                      </div>
+                    )}
+                    <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                      <label className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs font-medium text-foreground">
+                        <input
+                          type="checkbox"
+                          checked={confirmed}
+                          onChange={(e) => setConfirmed(e.target.checked)}
+                          className="h-4 w-4 accent-primary"
+                        />
+                        Confirmo que todos os dados estão corretos
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handleGenerate}
+                        disabled={!confirmed || generating}
+                        className={cn(
+                          "btn-shine flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold text-white transition",
+                          confirmed
+                            ? "bg-destructive pulse-ready"
+                            : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {generating ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" /> Gerando…
+                          </>
+                        ) : (
+                          <>
+                            <FileText className="h-4 w-4" /> Gerar Ficha em PDF
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

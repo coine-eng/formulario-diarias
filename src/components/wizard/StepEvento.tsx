@@ -10,6 +10,7 @@ export function StepEvento() {
       <FormField
         label="Temática do evento"
         placeholder="Nome do evento que irá participar"
+        tooltip="Nome do evento que irá participar. Ex.: Curso, Jornada, Feira, Operação…"
         required
         {...register("tematica")}
         error={errors.tematica?.message}

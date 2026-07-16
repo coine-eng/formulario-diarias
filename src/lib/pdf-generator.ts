@@ -189,7 +189,10 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   // Contato
   drawBox(data.emailPessoal, 102, 308, 285, 299, { size: 8 });
   drawBox(data.telefone, 357, 573, 285, 299, { size: 8, align: "center" });
-  drawBox(data.nomeContatoEmergencia, 119, 214, 313, 327, { size: 8 });
+  const nomeContatoLabel = data.tipoVinculo
+    ? `${data.nomeContatoEmergencia} (${data.tipoVinculo})`
+    : data.nomeContatoEmergencia;
+  drawBox(nomeContatoLabel, 119, 214, 313, 327, { size: 8 });
   drawBox(data.telefoneContatoEmergencia, 322, 573, 313, 327, { size: 8, align: "center" });
 
   // Dados Funcionais — valores posicionados ABAIXO do rótulo (spec)

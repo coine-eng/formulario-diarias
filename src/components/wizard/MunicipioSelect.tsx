@@ -132,28 +132,46 @@ export function MunicipioSelect({
               onValueChange={setQuery}
             />
             <CommandList>
-              <CommandEmpty>
-                {loading ? "Carregando municípios…" : "Nenhum município encontrado."}
-              </CommandEmpty>
-              <CommandGroup>
-                {filtered.map((m) => {
-                  const label = `${m.nome}/${m.uf}`;
-                  const selected = value === label;
-                  return (
-                    <CommandItem
-                      key={label}
-                      value={label}
-                      onSelect={() => {
-                        onChange(label);
-                        setOpen(false);
-                      }}
-                    >
-                      <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
-                      <span className="truncate">{label}</span>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
+              {!loading && filtered.length === 0 && query.trim() ? (
+                <CommandGroup>
+                  <CommandItem
+                    value={query.trim()}
+                    onSelect={() => {
+                      onChange(query.trim());
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                  >
+                    <Check className={cn("mr-2 h-4 w-4", value === query.trim() ? "opacity-100" : "opacity-0")} />
+                    <span className="truncate">Usar "<strong>{query.trim()}</strong>"</span>
+                  </CommandItem>
+                </CommandGroup>
+              ) : (
+                <>
+                  <CommandEmpty>
+                    {loading ? "Carregando municípios…" : "Nenhum município encontrado."}
+                  </CommandEmpty>
+                  <CommandGroup>
+                    {filtered.map((m) => {
+                      const label = `${m.nome}/${m.uf}`;
+                      const selected = value === label;
+                      return (
+                        <CommandItem
+                          key={label}
+                          value={label}
+                          onSelect={() => {
+                            onChange(label);
+                            setOpen(false);
+                          }}
+                        >
+                          <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
+                          <span className="truncate">{label}</span>
+                        </CommandItem>
+                      );
+                    })}
+                  </CommandGroup>
+                </>
+              )}
             </CommandList>
           </Command>
         </PopoverContent>

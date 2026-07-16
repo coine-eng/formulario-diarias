@@ -88,8 +88,8 @@ const historicoItemSchema = z.object({
     .refine(
       (v) =>
         v === "" ||
-        (/^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear() + 1),
-      "Ano inválido",
+        (/^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear()),
+      `Ano inválido (máximo ${new Date().getFullYear()})`,
     )
     .optional()
     .or(z.literal("")),
@@ -130,7 +130,16 @@ export const formSchema = z.object({
       const m = today.getMonth() - d.getMonth();
       if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
       return age >= 18;
-    }, "É necessário possuir 18 anos completos para prosseguir."),
+    }, "É necessário possuir 18 anos completos para prosseguir.")
+    .refine((v) => {
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return false;
+      const today = new Date();
+      let age = today.getFullYear() - d.getFullYear();
+      const m = today.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+      return age <= 75;
+    }, "A data de nascimento não pode ser superior a 75 anos atrás."),
   naturalidade: requiredStr("Informe a naturalidade", 80),
   sexo: z.enum(sexoValues, { message: "Selecione o sexo" }),
 
@@ -143,6 +152,7 @@ export const formSchema = z.object({
       return d.length === 10 || d.length === 11;
     }, "Telefone inválido"),
   nomeContatoEmergencia: nomeSchema,
+  tipoVinculo: z.string().trim().max(40).optional().or(z.literal("")),
   telefoneContatoEmergencia: z
     .string()
     .refine((v) => {
@@ -191,8 +201,8 @@ export const formSchema = z.object({
   anoConclusao: z
     .string()
     .refine(
-      (v) => /^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear() + 1,
-      "Ano inválido",
+      (v) => /^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear(),
+      `Ano inválido (máximo ${new Date().getFullYear()})`,
     ),
   historicoAcademico: z.array(historicoItemSchema).length(5),
 
@@ -301,6 +311,7 @@ export const defaultFormValues: FormValues = {
   emailPessoal: "",
   telefone: "",
   nomeContatoEmergencia: "",
+  tipoVinculo: "",
   telefoneContatoEmergencia: "",
   orgaoOrigem: "",
   cargo: "",

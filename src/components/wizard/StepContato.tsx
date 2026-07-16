@@ -23,6 +23,7 @@ export function StepContato() {
           required
           placeholder="(00) 00000-0000"
           inputMode="tel"
+          maxLength={15}
           value={watch("telefone")}
           onChange={(e) =>
             setValue("telefone", maskPhone(e.target.value), { shouldValidate: true })
@@ -34,7 +35,7 @@ export function StepContato() {
         <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-foreground">
           Contato em caso de emergência
         </h3>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-[1fr_auto_auto]">
           <FormField
             label="Nome do contato"
             required
@@ -44,10 +45,18 @@ export function StepContato() {
             error={errors.nomeContatoEmergencia?.message}
           />
           <FormField
+            label="Tipo de vínculo"
+            placeholder="Ex.: Esposa, Filho, Amigo…"
+            maxLength={40}
+            {...register("tipoVinculo")}
+            error={errors.tipoVinculo?.message}
+          />
+          <FormField
             label="Telefone do contato"
             required
             placeholder="(00) 00000-0000"
             inputMode="tel"
+            maxLength={15}
             tooltip="Informe preferencialmente esposa, esposo, pai, mãe, irmãos ou outro familiar que possa ser contatado em caso de emergência."
             value={watch("telefoneContatoEmergencia")}
             onChange={(e) =>
@@ -61,4 +70,4 @@ export function StepContato() {
       </div>
     </div>
   );
-}
+}
