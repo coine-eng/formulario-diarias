@@ -53,6 +53,13 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const res = await fetch(templateAsset.url);
   const bytes = await res.arrayBuffer();
   const pdf = await PDFDocument.load(bytes);
+  // O template oficial possui uma segunda página apenas com a linha
+  // "OU CONFORME DOCUMENTO DE IDENTIDADE (NÃO RUBRICAR)". Regra desta versão:
+  // toda a ficha deve ser exportada em uma única página. Removemos a página
+  // 2 e redesenhamos a linha auxiliar no rodapé da página 1.
+  while (pdf.getPageCount() > 1) {
+    pdf.removePage(1);
+  }
   const page = pdf.getPages()[0];
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -132,8 +139,10 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
       drawX = x2 - w - PAD;
     }
 
-    const boxHeight = bottom - top;
-    const baselineFromTop = top + (boxHeight + size) / 2 - 1.2;
+    // Baseline fica 2pt acima da borda inferior do campo, deixando o texto
+    // "assentado" sobre a linha de preenchimento (como se preenchido à mão),
+    // igual em todos os campos para manter padrão visual consistente.
+    const baselineFromTop = bottom - 2;
     page.drawText(t, {
       x: Math.max(x1 + PAD, drawX),
       y: PAGE_H - baselineFromTop,
@@ -167,23 +176,26 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
 
   // Dados Pessoais
   drawBox(data.nomeCompleto, 110, 573, 163, 177, { size: 9 });
-  drawBox(data.nomeIdentificacao, 140, 214, 178, 192, { size: 8 });
-  drawBox(data.cpf, 238, 308, 178, 192, { size: 8, align: "center" });
-  drawBox(data.pisPasep, 357, 420, 178, 192, { size: 8, align: "center" });
+  // Nome de Identificação / CPF / PIS-PASEP — célula alta (h≈34) com rótulo
+  // no topo. Valores são impressos na linha inferior, iniciando exatamente
+  // abaixo do rótulo (alinhados à esquerda da caixa).
+  drawBox(data.nomeIdentificacao, 27, 213, 200, 213, { size: 8 });
+  drawBox(data.cpf, 213, 305, 200, 213, { size: 8, align: "center" });
+  drawBox(data.pisPasep, 305, 419, 200, 213, { size: 8, align: "center" });
   check(`estado:${data.estadoCivil}`);
 
   // RG / Órgão / UF — concatenado
   const rgLine = [data.rgNumero, data.rgOrgao, data.rgUf].filter(Boolean).join("/");
-  drawBox(rgLine, 147, 264, 213, 227, { size: 8, align: "center" });
+  drawBox(rgLine, 27, 263, 224, 235, { size: 8 });
   check(`etnia:${data.etnia}`);
 
   // Nome mãe / pai
-  drawBox(data.nomeMae, 97, 296, 235, 249, { size: 8 });
-  if (data.nomePai) drawBox(data.nomePai, 361, 573, 235, 249, { size: 8 });
+  drawBox(data.nomeMae, 27, 295, 246, 257, { size: 8 });
+  if (data.nomePai) drawBox(data.nomePai, 295, 572, 246, 257, { size: 8 });
 
   // Data / Naturalidade / Sexo
-  drawBox(fmtDateBR(data.dataNascimento), 129, 214, 257, 271, { size: 8, align: "center" });
-  drawBox(data.naturalidade, 287, 394, 257, 271, { size: 8, align: "center" });
+  drawBox(fmtDateBR(data.dataNascimento), 27, 213, 272, 284, { size: 8, align: "center" });
+  drawBox(data.naturalidade, 213, 390, 272, 284, { size: 8, align: "center" });
   check(`sexo:${data.sexo}`);
 
   // Contato
@@ -192,14 +204,17 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const nomeContatoLabel = data.tipoVinculo
     ? `${data.nomeContatoEmergencia} (${data.tipoVinculo})`
     : data.nomeContatoEmergencia;
-  drawBox(nomeContatoLabel, 119, 214, 313, 327, { size: 8 });
-  drawBox(data.telefoneContatoEmergencia, 322, 573, 313, 327, { size: 8, align: "center" });
+  // Nome do Contato / Telefone do Contato — célula alta (h≈26). Mesmo padrão
+  // do "Nome de identificação": valor na linha inferior, alinhado à esquerda,
+  // iniciando abaixo do rótulo.
+  drawBox(nomeContatoLabel, 27, 213, 328, 340, { size: 8 });
+  drawBox(data.telefoneContatoEmergencia, 213, 572, 328, 340, { size: 8, align: "center" });
 
   // Dados Funcionais — valores posicionados ABAIXO do rótulo (spec)
-  drawBox(data.orgaoOrigem, 30, 226, 368, 382, { size: 9 });
-  drawBox(data.cargo, 232, 402, 368, 382, { size: 9 });
+  drawBox(data.orgaoOrigem, 27, 224, 369, 381, { size: 9 });
+  drawBox(data.cargo, 224, 398, 369, 381, { size: 9 });
   if (data.emailInstitucional)
-    drawBox(data.emailInstitucional, 405, 573, 368, 382, { size: 8.5 });
+    drawBox(data.emailInstitucional, 398, 572, 369, 381, { size: 8.5 });
 
   // Lotação e Cidade de Lotação — inline após os dois pontos (caixa baixa)
   drawBox(data.lotacaoOrigem, 124, 300, 384, 396, { size: 8 });
@@ -241,20 +256,23 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawBox(auxAlim, 113, 288, 503, 515, { size: 8.5, bold: true });
   drawBox(auxTransp, 380, 555, 503, 515, { size: 8.5, bold: true });
 
-  // Dados Bancários — todos os valores impressos INLINE, após os dois pontos,
-  // na mesma linha dos rótulos (top ≈ 537.6 no template oficial).
-  drawBox(data.banco, 147, 187, 533, 547, { size: 8, align: "left" });
-  drawBox(data.agencia, 230, 250, 533, 547, { size: 8, align: "center" });
-  if (data.agenciaDv) drawBox(data.agenciaDv, 267, 299, 533, 547, { size: 8, align: "center" });
-  drawBox(data.contaCorrente, 380, 404, 533, 547, { size: 8, align: "left" });
-  drawBox(data.contaDv, 422, 450, 533, 547, { size: 8, align: "center" });
+  // Dados Bancários — layout conforme "Ficha_de_Inscricao OKAY.pdf":
+  //   BANCO / AGÊNCIA / DV: valores na LINHA INFERIOR do cabeçalho
+  //   (célula de altura ≈27pt, rótulo no topo, valor abaixo).
+  //   CONTA CORRENTE / DV / OPERAÇÃO: valores INLINE, na mesma linha do
+  //   rótulo, pois a linha inferior contém o aviso "NÃO PODE SER CONJUNTA…".
+  drawBox(data.banco, 27, 185, 557, 570, { size: 8 });
+  drawBox(data.agencia, 189, 245, 557, 570, { size: 8 });
+  if (data.agenciaDv) drawBox(data.agenciaDv, 255, 294, 557, 570, { size: 8 });
+  drawBox(data.contaCorrente, 357, 394, 544, 557, { size: 8 });
+  drawBox(data.contaDv, 413, 430, 544, 557, { size: 8 });
   if (data.tipoOperacao) {
-    drawBox(data.tipoOperacao, 502, 573, 533, 547, { size: 8, align: "left" });
+    drawBox(data.tipoOperacao, 471, 572, 544, 557, { size: 8 });
   }
 
   // Aeroporto — apenas quando aéreo, abaixo do texto "dispensa o preenchimento."
   if (data.tipoDeslocamento === "AÉREO" && data.aeroportoEmbarque) {
-    drawBox(data.aeroportoEmbarque, 30, 573, 600, 613, { size: 9 });
+    drawBox(data.aeroportoEmbarque, 27, 572, 600, 613, { size: 9 });
   }
 
   // Assinatura — valores rentes às linhas de preenchimento, como se
@@ -264,10 +282,21 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const dia = String(now.getDate()).padStart(2, "0");
   const mes = MESES[now.getMonth()];
   const ano = String(now.getFullYear()).slice(-2);
-  drawBox(data.assinaturaCidadeUf, 341, 434, 736, 748, { size: 8, align: "center" });
-  drawBox(dia, 436, 452, 736, 748, { size: 9, align: "center" });
-  drawBox(mes, 464, 547, 736, 748, { size: 9, align: "center" });
-  drawBox(ano, 555, 568, 736, 748, { size: 9, align: "center" });
+  drawBox(data.assinaturaCidadeUf, 341, 434, 735, 746, { size: 8, align: "center" });
+  drawBox(dia, 436, 452, 735, 746, { size: 9, align: "center" });
+  drawBox(mes, 464, 547, 735, 746, { size: 9, align: "center" });
+  drawBox(ano, 555, 568, 735, 746, { size: 9, align: "center" });
+
+  // Linha auxiliar que originalmente ficava na página 2 do template.
+  // Impressa em preto (mesma cor dos demais dados) para preservar o
+  // significado do documento sem estourar para uma segunda página.
+  page.drawText("OU CONFORME DOCUMENTO DE IDENTIDADE (NÃO RUBRICAR)", {
+    x: 178,
+    y: PAGE_H - 798,
+    size: 9,
+    font: fontBold,
+    color,
+  });
 
   return await pdf.save();
 }
