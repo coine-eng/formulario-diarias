@@ -264,10 +264,10 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawBox(data.banco, 27, 185, 557, 570, { size: 8 });
   drawBox(data.agencia, 189, 245, 557, 570, { size: 8 });
   if (data.agenciaDv) drawBox(data.agenciaDv, 255, 294, 557, 570, { size: 8 });
-  drawBox(data.contaCorrente, 357, 394, 544, 557, { size: 8 });
-  drawBox(data.contaDv, 413, 430, 544, 557, { size: 8 });
+  drawBox(data.contaCorrente, 366, 395, 544, 557, { size: 8 });
+  drawBox(data.contaDv, 420, 431, 544, 557, { size: 8 });
   if (data.tipoOperacao) {
-    drawBox(data.tipoOperacao, 471, 572, 544, 557, { size: 8 });
+    drawBox(data.tipoOperacao, 478, 572, 544, 557, { size: 8 });
   }
 
   // Aeroporto — apenas quando aéreo, abaixo do texto "dispensa o preenchimento."
