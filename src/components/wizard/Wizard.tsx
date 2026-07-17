@@ -137,26 +137,35 @@ export function Wizard() {
   const handleDownload = () => {
     if (!pdfBlobRef.current) return;
     const v = getValues();
-    const slug = (s: string) =>
+    // Normaliza um token: remove acentos, remove chars inválidos p/ nomes de
+    // arquivo (Windows/Linux/macOS), colapsa espaços e substitui por "_".
+    const norm = (s: string) =>
       (s ?? "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/[^\p{L}\p{N}\s._-]+/gu, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\s/g, "_");
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, "0");
     const mm = String(today.getMonth() + 1).padStart(2, "0");
     const aaaa = today.getFullYear();
-    const filename = [
-      `${aaaa}-${mm}-${dd}`,
-      slug(v.tematica),
-      slug(v.cargo),
-      slug(v.nomeCompleto),
-      slug(v.lotacaoOrigem),
-    ]
-      .filter(Boolean)
-      .join("-") + ".pdf";
+    const date = `${aaaa}-${mm}-${dd}`;
+    let evento = norm(v.tematica);
+    const cargo = norm(v.cargo);
+    const nome = norm(v.nomeCompleto);
+    const lotacao = norm(v.orgaoOrigem);
+    const build = () =>
+      [date, evento, cargo, nome, lotacao].filter(Boolean).join("-") + ".pdf";
+    // Máx. 180 chars — reduz apenas o evento se necessário.
+    let filename = build();
+    if (filename.length > 180 && evento) {
+      const overflow = filename.length - 180;
+      evento = evento.slice(0, Math.max(1, evento.length - overflow)).replace(/_+$/, "");
+      filename = build();
+    }
     const url = URL.createObjectURL(pdfBlobRef.current);
     const a = document.createElement("a");
     a.href = url;
