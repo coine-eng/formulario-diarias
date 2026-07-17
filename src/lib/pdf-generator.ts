@@ -257,17 +257,17 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
     drawBox(data.aeroportoEmbarque, 30, 573, 600, 613, { size: 9 });
   }
 
-  // Assinatura — sobre as linhas do template
-  // Linha de assinatura: top ≈ 737.9. Cidade/UF: x 341-434; Dia: 436-452;
-  // Mês: 464-547; Ano (2 dígitos após "20"): 555-568.
+  // Assinatura — valores rentes às linhas de preenchimento, como se
+  // preenchidos à mão sobre a linha. A linha horizontal do template
+  // fica em ~y=746; centralizamos o texto verticalmente sobre ela.
   const now = new Date();
   const dia = String(now.getDate()).padStart(2, "0");
   const mes = MESES[now.getMonth()];
   const ano = String(now.getFullYear()).slice(-2);
-  drawBox(data.assinaturaCidadeUf, 341, 434, 728, 738, { size: 8, align: "center" });
-  drawBox(dia, 436, 452, 728, 738, { size: 9, align: "center" });
-  drawBox(mes, 464, 547, 728, 738, { size: 9, align: "center" });
-  drawBox(ano, 555, 568, 728, 738, { size: 9, align: "center" });
+  drawBox(data.assinaturaCidadeUf, 341, 434, 736, 748, { size: 8, align: "center" });
+  drawBox(dia, 436, 452, 736, 748, { size: 9, align: "center" });
+  drawBox(mes, 464, 547, 736, 748, { size: 9, align: "center" });
+  drawBox(ano, 555, 568, 736, 748, { size: 9, align: "center" });
 
   return await pdf.save();
 }
