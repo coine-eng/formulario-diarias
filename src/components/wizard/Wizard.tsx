@@ -154,11 +154,9 @@ export function Wizard() {
     const aaaa = today.getFullYear();
     const date = `${aaaa}-${mm}-${dd}`;
     let evento = norm(v.tematica);
-    const cargo = norm(v.cargo);
     const nome = norm(v.nomeCompleto);
-    const lotacao = norm(v.orgaoOrigem);
     const build = () =>
-      [date, evento, cargo, nome, lotacao].filter(Boolean).join("-") + ".pdf";
+      [date, evento, nome].filter(Boolean).join("-") + ".pdf";
     // Máx. 180 chars — reduz apenas o evento se necessário.
     let filename = build();
     if (filename.length > 180 && evento) {
@@ -307,12 +305,22 @@ export function Wizard() {
                       </div>
                     )}
                     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                      <label className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs font-medium text-foreground">
+                      <label
+                        className={cn(
+                          "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium",
+                          theme === "gray"
+                            ? "border-black bg-black text-white"
+                            : "border-border bg-secondary/40 text-foreground",
+                        )}
+                      >
                         <input
                           type="checkbox"
                           checked={confirmed}
                           onChange={(e) => setConfirmed(e.target.checked)}
-                          className="h-4 w-4 accent-primary"
+                          className={cn(
+                            "h-4 w-4",
+                            theme === "gray" ? "accent-red-600" : "accent-primary",
+                          )}
                         />
                         Confirmo que todos os dados estão corretos
                       </label>
@@ -333,7 +341,7 @@ export function Wizard() {
                           </>
                         ) : (
                           <>
-                            <FileText className="h-4 w-4" /> Gerar Ficha em PDF
+                            <FileText className="h-4 w-4" /> Exportar Relatório PDF
                           </>
                         )}
                       </button>
@@ -390,7 +398,7 @@ function SuccessScreen({
       <div className="flex flex-wrap gap-3">
         <button
           onClick={onDownload}
-          className="btn-shine flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
+          className="btn-shine flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700"
         >
           <Download className="h-4 w-4" /> Baixar PDF
         </button>
