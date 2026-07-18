@@ -135,9 +135,12 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
 
   // Dados Funcionais
   drawInline(data.orgaoOrigem, 114, 227, 359.7, { size: 8 });
-  drawInline(data.cargo, 393, 400, 359.7, { size: 7.5 });
+  // CARGO e E-MAIL INSTITUCIONAL — o rótulo consome quase toda a largura da
+  // célula. O valor é impresso na linha imediatamente inferior, dentro da
+  // mesma célula (segunda linha da row), evitando invadir colunas vizinhas.
+  drawInline(data.cargo, 230, 399, 371, { size: 8 });
   if (data.emailInstitucional)
-    drawInline(data.emailInstitucional, 541, 570, 359.7, { size: 7 });
+    drawInline(data.emailInstitucional, 405, 570, 371, { size: 8 });
 
   drawInline(data.lotacaoOrigem, 123, 297, 386.8, { size: 8 });
   drawInline(data.cidadeLotacao, 391, 570, 386.8, { size: 8 });
@@ -168,17 +171,20 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawInline(auxAlim, 115, 285, 506, { size: 9, bold: true });
   drawInline(auxTransp, 381, 560, 506, { size: 9, bold: true });
 
-  // Dados Bancários — todos INLINE após ":" na mesma linha (baseline 547.6)
-  drawInline(data.banco, 147, 186, 547.6, { size: 8 });
+  // Dados Bancários — inline após ":" na mesma linha (baseline 547.6).
+  // Exceção: BANCO/CÓDIGO — o valor completo (código + nome) não cabe ao
+  // lado do rótulo; renderizamos na 2ª linha da mesma célula (baseline 560),
+  // mantendo o valor dentro do próprio campo BANCO.
+  drawInline(data.banco, 29, 186, 560, { size: 8 });
   drawInline(data.agencia, 231, 251, 547.6, { size: 8 });
   if (data.agenciaDv) drawInline(data.agenciaDv, 271, 297, 547.6, { size: 8 });
   drawInline(data.contaCorrente, 381, 444, 547.6, { size: 8 });
   drawInline(data.contaDv, 463, 474, 547.6, { size: 8 });
   if (data.tipoOperacao) drawInline(data.tipoOperacao, 527, 570, 547.6, { size: 8 });
 
-  // Aeroporto (apenas quando AÉREO)
+  // Aeroporto (apenas quando AÉREO) — abaixo da linha "dispensa preenchimento."
   if (data.tipoDeslocamento === "AÉREO" && data.aeroportoEmbarque) {
-    drawInline(data.aeroportoEmbarque, 27, 570, 591.4, { size: 9 });
+    drawInline(data.aeroportoEmbarque, 27, 570, 602, { size: 9 });
   }
 
   // Assinatura — data e cidade/UF sobre as linhas (baseline 724.1)
