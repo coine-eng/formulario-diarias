@@ -89,7 +89,6 @@ export function StepBancarios() {
         </div>
         <FormField
           label="DV"
-          required
           placeholder="Ex.: 7"
           inputMode="numeric"
           value={watch("contaDv") ?? ""}

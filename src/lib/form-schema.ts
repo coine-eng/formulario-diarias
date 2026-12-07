@@ -230,9 +230,8 @@ export const formSchema = z.object({
   contaDv: z
     .string()
     .trim()
-    .min(1, "DV obrigatório")
     .max(2)
-    .refine((v) => /^\d{1,2}$/.test(v), "DV inválido"),
+    .refine((v) => v === "" || /^\d{1,2}$/.test(v), "DV inválido"),
   tipoOperacao: z
     .string()
     .trim()
