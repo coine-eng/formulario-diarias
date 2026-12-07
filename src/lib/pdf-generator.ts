@@ -172,12 +172,11 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawInline(auxTransp, 381, 560, 506, { size: 9, bold: true });
 
   // Dados Bancários — inline após ":" na mesma linha (baseline 547.6).
-  // Exceção: BANCO/CÓDIGO — o valor completo (código + nome) não cabe ao
-  // lado do rótulo; renderizamos na 2ª linha da mesma célula (baseline 560),
-  // mantendo o valor dentro do próprio campo BANCO.
+  // BANCO/CÓDIGO e AGÊNCIA ficam na 2ª linha das respectivas células
+  // (baseline 560), alinhados à esquerda e dentro dos limites do campo.
   drawInline(data.banco, 29, 186, 560, { size: 8 });
-  drawInline(data.agencia, 231, 251, 547.6, { size: 8 });
-  if (data.agenciaDv) drawInline(data.agenciaDv, 271, 297, 547.6, { size: 8 });
+  const agencia = data.agenciaDv ? `${data.agencia}-${data.agenciaDv}` : data.agencia;
+  drawInline(agencia, 189, 298, 560, { size: 8 });
   drawInline(data.contaCorrente, 381, 444, 547.6, { size: 8 });
   drawInline(data.contaDv, 463, 474, 547.6, { size: 8 });
   if (data.tipoOperacao) drawInline(data.tipoOperacao, 527, 570, 547.6, { size: 8 });
@@ -187,15 +186,15 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
     drawInline(data.aeroportoEmbarque, 27, 570, 602, { size: 9 });
   }
 
-  // Assinatura — data e cidade/UF sobre as linhas (baseline 724.1)
+  // Assinatura — data e cidade/UF acima das linhas (baseline 721.0)
   const now = new Date();
   const dia = String(now.getDate()).padStart(2, "0");
   const mes = MESES[now.getMonth()];
   const ano = String(now.getFullYear()).slice(-2);
-  drawInline(data.assinaturaCidadeUf, 340, 428, 724.1, { size: 8, align: "center" });
-  drawInline(dia, 433, 448, 724.1, { size: 9, align: "center" });
-  drawInline(mes, 460, 543, 724.1, { size: 9, align: "center" });
-  drawInline(ano, 555, 566, 724.1, { size: 9, align: "center" });
+  drawInline(data.assinaturaCidadeUf, 340, 428, 721.0, { size: 8, align: "center" });
+  drawInline(dia, 433, 448, 721.0, { size: 9, align: "center" });
+  drawInline(mes, 460, 543, 721.0, { size: 9, align: "center" });
+  drawInline(ano, 555, 566, 721.0, { size: 9, align: "center" });
 
   return await pdf.save();
 }
