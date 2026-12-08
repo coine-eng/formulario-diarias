@@ -11,3 +11,4 @@
 
 - Keep PDF-only banking fallbacks in `src/lib/pdf-generator.ts`; form values and validation must remain unchanged so optional DVs stay empty in the form.
 - Verify PDF banking rules with `bun test src/lib/pdf-generator.test.js`; rendering tests exercise the generator and field bounds without network dependencies.
+- Render the on-screen PDF preview with `pdfjs-dist` (legacy build, dynamically imported in an effect) in `PdfCanvasPreview.tsx`, never an `<iframe>`; Chrome blocks embedded blob PDFs and pdf.js needs browser globals.

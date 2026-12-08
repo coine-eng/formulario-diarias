@@ -154,11 +154,12 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawInline(data.cidadeUf, 267, 391, 434.2, { size: 8 });
   if (data.complemento) drawInline(data.complemento, 466, 570, 434.2, { size: 8 });
 
-  // Dados Acadêmicos
-  drawInline(data.escolaridade, 96, 154, 465.5, { size: 7.5 });
-  drawInline(data.curso, 188, 293, 465.5, { size: 8 });
-  drawInline(data.instituicao, 354, 410, 465.5, { size: 7.5 });
-  drawInline(data.anoConclusao, 504, 570, 465.5, { size: 9 });
+  // Dados Acadêmicos — valores na 2ª linha de cada célula (baseline 477),
+  // alinhados à esquerda sob a primeira letra do rótulo, como a AGÊNCIA.
+  drawInline(data.escolaridade, 28.4, 150, 477, { size: 8 });
+  drawInline(data.curso, 154.6, 291, 477, { size: 8 });
+  drawInline(data.instituicao, 296.5, 407, 477, { size: 8 });
+  drawInline(data.anoConclusao, 412.7, 570, 477, { size: 8 });
 
   // Auxílios — VALOR MENSAL R$ (baseline y=506)
   const auxAlim =
@@ -183,9 +184,19 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   if (data.contaDv) {
     drawInline(data.contaDv, 463, 474, 547.6, { size: 8 });
   } else {
-    // O DV tem espaço estreito: reduzir somente este aviso, sem cobrir
-    // o rótulo OPERAÇÃO nem o aviso de conta corrente na linha inferior.
-    drawInline("Sem DV", 461, 474, 547.6, { size: 8, minSize: 3 });
+    // Espaço estreito entre "DV:" (x 460.8) e "OPERAÇÃO" (x 476.7):
+    // "Sem" e "DV" empilhados e centralizados, acima do aviso da linha inferior.
+    const dvSize = 5.5;
+    const dvCenter = 468.75;
+    for (const [word, baselineY] of [["Sem", 542.4], ["DV", 548.4]] as const) {
+      page.drawText(word, {
+        x: dvCenter - font.widthOfTextAtSize(word, dvSize) / 2,
+        y: PAGE_H - baselineY,
+        size: dvSize,
+        font,
+        color,
+      });
+    }
   }
   if (data.tipoOperacao) drawInline(data.tipoOperacao, 527, 570, 547.6, { size: 8 });
 

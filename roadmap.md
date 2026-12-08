@@ -1,5 +1,5 @@
-# Ajustes de DV bancário
+# Pré-visualização e ajustes de posição no PDF
 
-- [x] Exibir aviso somente abaixo do DV da conta corrente.
-- [x] Imprimir “Sem DV” nos campos de DV vazios, respeitando suas caixas.
-- [x] Verificar os casos com e sem DV e a apresentação na tela e no PDF.
+- [x] Pré-visualização da ficha em canvas (sem iframe).
+- [x] Dados acadêmicos abaixo do título, alinhados à esquerda.
+- [x] "Sem / DV" em duas linhas, centralizado, no DV da conta corrente.

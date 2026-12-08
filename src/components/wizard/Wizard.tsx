@@ -33,6 +33,7 @@ import { StepBancarios } from "./StepBancarios";
 import { StepDeslocamento } from "./StepDeslocamento";
 import { Review } from "./Review";
 import { generateFichaPdf } from "@/lib/pdf-generator";
+import { PdfCanvasPreview } from "./PdfCanvasPreview";
 import { cn } from "@/lib/utils";
 import govLogoAsset from "@/assets/gov.webp.asset.json";
 
@@ -352,7 +353,7 @@ export function Wizard() {
             </>
           ) : (
             <SuccessScreen
-              url={pdfUrl!}
+              blob={pdfBlobRef.current}
               onDownload={handleDownload}
               onPrint={handlePrint}
               onReset={handleReset}
@@ -367,13 +368,13 @@ export function Wizard() {
 }
 
 function SuccessScreen({
-  url,
+  blob,
   onDownload,
   onPrint,
   onReset,
   onBackToEdit,
 }: {
-  url: string;
+  blob: Blob | null;
   onDownload: () => void;
   onPrint: () => void;
   onReset: () => void;
@@ -448,11 +449,7 @@ function SuccessScreen({
       </div>
 
       <div className="glass-soft flex-1 overflow-hidden rounded-xl">
-        <iframe
-          title="Pré-visualização da ficha"
-          src={url}
-          className="h-[70vh] w-full border-0 bg-white"
-        />
+        {blob ? <PdfCanvasPreview blob={blob} /> : null}
       </div>
     </motion.div>
   );
