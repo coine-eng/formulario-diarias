@@ -60,19 +60,20 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
     x: number,
     maxX: number,
     baselineY: number,
-    opts: { size?: number; bold?: boolean; align?: "left" | "center" } = {},
+    opts: { size?: number; minSize?: number; bold?: boolean; align?: "left" | "center" } = {},
   ) => {
     if (text == null) return;
     const t = String(text).trim();
     if (!t) return;
     const useFont = opts.bold ? fontBold : font;
     const maxSize = opts.size ?? 9;
+    const minSize = opts.minSize ?? MIN_SIZE;
     const available = Math.max(8, maxX - x - 2);
     let size = maxSize;
-    while (size > MIN_SIZE && useFont.widthOfTextAtSize(t, size) > available) {
+    while (size > minSize && useFont.widthOfTextAtSize(t, size) > available) {
       size -= 0.25;
     }
-    if (size < MIN_SIZE) size = MIN_SIZE;
+    if (size < minSize) size = minSize;
     const w = useFont.widthOfTextAtSize(t, size);
     let drawX = x;
     if (opts.align === "center") drawX = x + (available - w) / 2;
@@ -176,9 +177,16 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   // (baseline 560), alinhados à esquerda e dentro dos limites do campo.
   drawInline(data.banco, 29, 186, 560, { size: 8 });
   const agencia = data.agenciaDv ? `${data.agencia}-${data.agenciaDv}` : data.agencia;
-  drawInline(agencia, 189, 298, 560, { size: 8 });
+  drawInline(agencia, 189, data.agenciaDv ? 298 : 252, 560, { size: 8 });
+  if (!data.agenciaDv) drawInline("Sem DV", 254, 298, 560, { size: 8 });
   drawInline(data.contaCorrente, 381, 444, 547.6, { size: 8 });
-  drawInline(data.contaDv, 463, 474, 547.6, { size: 8 });
+  if (data.contaDv) {
+    drawInline(data.contaDv, 463, 474, 547.6, { size: 8 });
+  } else {
+    // O DV tem espaço estreito: reduzir somente este aviso, sem cobrir
+    // o rótulo OPERAÇÃO nem o aviso de conta corrente na linha inferior.
+    drawInline("Sem DV", 461, 474, 547.6, { size: 8, minSize: 3 });
+  }
   if (data.tipoOperacao) drawInline(data.tipoOperacao, 527, 570, 547.6, { size: 8 });
 
   // Aeroporto (apenas quando AÉREO) — abaixo da linha "dispensa preenchimento."

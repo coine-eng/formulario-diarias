@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep PDF-only banking fallbacks in `src/lib/pdf-generator.ts`; form values and validation must remain unchanged so optional DVs stay empty in the form.
+- Verify PDF banking rules with `bun test src/lib/pdf-generator.test.js`; rendering tests exercise the generator and field bounds without network dependencies.

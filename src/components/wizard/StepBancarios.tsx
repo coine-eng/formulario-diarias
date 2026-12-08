@@ -87,14 +87,20 @@ export function StepBancarios() {
             error={errors.contaCorrente?.message}
           />
         </div>
-        <FormField
-          label="DV"
-          placeholder="Ex.: 7"
-          inputMode="numeric"
-          value={watch("contaDv") ?? ""}
-          onChange={onlyDigits("contaDv", 2)}
-          error={errors.contaDv?.message}
-        />
+        <div className="flex flex-col gap-1.5">
+          <FormField
+            label="DV"
+            placeholder="Ex.: 7"
+            inputMode="numeric"
+            value={watch("contaDv") ?? ""}
+            onChange={onlyDigits("contaDv", 2)}
+            error={errors.contaDv?.message}
+          />
+          <p className="flex items-start gap-1 text-xs text-yellow-400">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>Se não houver DV, não inserir nada.</span>
+          </p>
+        </div>
         <div className="md:col-span-2">
           <FormField
             label="Tipo de operação"
