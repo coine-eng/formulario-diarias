@@ -16,7 +16,7 @@ const CHECK: Record<string, { x: number; baselineY: number }> = {
   "estado:VIÚVO":      { x: 529.9, baselineY: 201.9 },
   "etnia:BRANCA":      { x: 322.9, baselineY: 218.2 },
   "etnia:PRETA":       { x: 372.9, baselineY: 218.2 },
-  "etnia:PARDA":       { x: 415.1, baselineY: 218.2 },
+  "etnia:PARDA":       { x: 415.5, baselineY: 218.2 },
   "etnia:AMARELA":     { x: 460.7, baselineY: 218.2 },
   "etnia:INDÍGENA":    { x: 517.2, baselineY: 218.2 },
   "sexo:FEMININO":     { x: 420.6, baselineY: 262.6 },
@@ -116,6 +116,15 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
 
   const rgLine = [data.rgNumero, data.rgOrgao, data.rgUf].filter(Boolean).join("/");
   drawInline(rgLine, 147, 263, 218.4, { size: 8 });
+  // O modelo oficial já vem com "(X) PARDA" impresso: cobre apenas o X fixo
+  // (entre os parênteses, x 417.8–422.5) para marcar só a opção escolhida.
+  page.drawRectangle({
+    x: 417.9,
+    y: PAGE_H - 218.6,
+    width: 4.5,
+    height: 9.6,
+    color: rgb(1, 1, 1),
+  });
   check(`etnia:${data.etnia}`);
 
   drawInline(data.nomeMae, 96, 296, 240.5, { size: 8 });

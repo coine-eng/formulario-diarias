@@ -9,12 +9,13 @@ afterEach(() => {
 
 const originalFetch = globalThis.fetch;
 
-async function render(agenciaDv, contaDv) {
+async function render(agenciaDv, contaDv, extra = {}) {
   const template = await PDFDocument.create();
   template.addPage([595.32, 842.04]);
   const bytes = await template.save();
   globalThis.fetch = async () => new Response(bytes);
   const draw = spyOn(PDFPage.prototype, "drawText");
+  const rect = spyOn(PDFPage.prototype, "drawRectangle");
   try {
     const output = await generateFichaPdf({
       banco: "001 - Banco do Brasil",
@@ -26,13 +27,16 @@ async function render(agenciaDv, contaDv) {
       curso: "Direito",
       instituicao: "Universidade de Brasília",
       anoConclusao: "2020",
+      ...extra,
     });
     return {
       calls: draw.mock.calls.map(([text, options]) => ({ text, ...options })),
+      rects: rect.mock.calls.map(([options]) => options),
       pages: (await PDFDocument.load(output)).getPageCount(),
     };
   } finally {
     draw.mockRestore();
+    rect.mockRestore();
   }
 }
 
@@ -99,4 +103,36 @@ test("dados acadêmicos ficam abaixo do rótulo, alinhados à esquerda da célul
   expectInside(calls.find((call) => call.text === "Direito"), 154.6, 291, 477);
   expectInside(calls.find((call) => call.text === "Universidade de Brasília"), 296.5, 407, 477);
   expectInside(calls.find((call) => call.text === "2020"), 412.7, 570, 477);
+});
+// O modelo traz "(X) PARDA" fixo: o X é coberto e só a etnia escolhida é marcada.
+function expectPardaMasked(rects) {
+  expect(rects).toHaveLength(1);
+  const [mask] = rects;
+  expect(mask.color).toMatchObject({ red: 1, green: 1, blue: 1 });
+  // cobre o X fixo sem tocar nos parênteses (415.06–417.79 e 422.5–425.2)
+  expect(mask.x).toBeGreaterThanOrEqual(417.79);
+  expect(mask.x + mask.width).toBeLessThanOrEqual(422.5);
+}
+
+test("etnia diferente de parda cobre o X fixo e marca só a escolhida", async () => {
+  const { calls, rects } = await render("0", "7", { etnia: "BRANCA" });
+  expectPardaMasked(rects);
+  const marks = calls.filter((call) => call.text === "X");
+  expect(marks).toHaveLength(1);
+  expect(marks[0].x).toBeCloseTo(324.9);
+});
+
+test("etnia parda marca o X entre os parênteses de PARDA", async () => {
+  const { calls, rects } = await render("0", "7", { etnia: "PARDA" });
+  expectPardaMasked(rects);
+  const marks = calls.filter((call) => call.text === "X");
+  expect(marks).toHaveLength(1);
+  const width = marks[0].font.widthOfTextAtSize("X", marks[0].size);
+  expect(marks[0].x + width / 2).toBeCloseTo(420.15, 0);
+});
+
+test("sem etnia informada nenhuma opção fica marcada", async () => {
+  const { calls, rects } = await render("0", "7");
+  expectPardaMasked(rects);
+  expect(calls.some((call) => call.text === "X")).toBe(false);
 });
