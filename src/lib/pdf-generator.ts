@@ -109,9 +109,10 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
 
   // Dados Pessoais
   drawInline(data.nomeCompleto, 109, 570, 175.9);
-  drawInline(data.nomeIdentificacao, 139, 213, 191.2, { size: 8 });
-  drawInline(data.cpf, 237, 306, 191.2, { size: 8 });
-  drawInline(data.pisPasep, 356, 410, 191.2, { size: 7.5 });
+  // Valores na segunda linha, sob a primeira letra de cada rótulo.
+  drawInline(data.nomeIdentificacao, 28.4, 213, 201.5, { size: 8 });
+  drawInline(data.cpf, 216.5, 306, 201.5, { size: 8 });
+  drawInline(data.pisPasep, 308.9, 410, 201.5, { size: 8 });
   check(`estado:${data.estadoCivil}`);
 
   const rgLine = [data.rgNumero, data.rgOrgao, data.rgUf].filter(Boolean).join("/");
@@ -131,7 +132,7 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   drawInline(data.nomePai, 361, 570, 240.5, { size: 8 });
 
   drawInline(fmtDateBR(data.dataNascimento), 128, 213, 262.6, { size: 8 });
-  drawInline(data.naturalidade, 287, 390, 262.6, { size: 8 });
+  drawInline(data.naturalidade, 216.5, 390, 272.5, { size: 8 });
   check(`sexo:${data.sexo}`);
 
   drawInline(data.emailPessoal, 101, 306, 289.8, { size: 8 });
@@ -140,7 +141,7 @@ export async function generateFichaPdf(data: FormValues): Promise<Uint8Array> {
   const nomeContatoLabel = data.tipoVinculo
     ? `${data.nomeContatoEmergencia} (${data.tipoVinculo})`
     : data.nomeContatoEmergencia;
-  drawInline(nomeContatoLabel, 118, 213, 318.4, { size: 8 });
+  drawInline(nomeContatoLabel, 28.4, 213, 328, { size: 8 });
   drawInline(data.telefoneContatoEmergencia, 321, 570, 318.4, { size: 8 });
 
   // Dados Funcionais

@@ -104,6 +104,30 @@ test("dados acadêmicos ficam abaixo do rótulo, alinhados à esquerda da célul
   expectInside(calls.find((call) => call.text === "Universidade de Brasília"), 296.5, 407, 477);
   expectInside(calls.find((call) => call.text === "2020"), 412.7, 570, 477);
 });
+
+for (const [field, value, left, right, baseline] of [
+  ["nomeIdentificacao", "Silveira", 28.4, 213, 201.5],
+  ["cpf", "011.583.204-18", 216.5, 306, 201.5],
+  ["pisPasep", "11-1.11111.111", 308.9, 410, 201.5],
+  ["naturalidade", "Abatiá/PR", 216.5, 390, 272.5],
+  ["nomeContatoEmergencia", "Maria Silveira", 28.4, 213, 328],
+]) {
+  test(`${field} fica abaixo do título, alinhado à esquerda e dentro da caixa`, async () => {
+    const { calls } = await render("0", "7", { [field]: value });
+    const call = calls.find((call) => call.text === value);
+    expectInside(call, left, right, baseline);
+    expect(call.size).toBe(8);
+  });
+}
+
+test("nome do contato preserva o parentesco na segunda linha da caixa", async () => {
+  const { calls } = await render("0", "7", {
+    nomeContatoEmergencia: "Maria Aparecida Silveira",
+    tipoVinculo: "Irmã",
+  });
+  expectInside(calls.find((call) => call.text === "Maria Aparecida Silveira (Irmã)"), 28.4, 213, 328);
+});
+
 // O modelo traz "(X) PARDA" fixo: o X é coberto e só a etnia escolhida é marcada.
 function expectPardaMasked(rects) {
   expect(rects).toHaveLength(1);
