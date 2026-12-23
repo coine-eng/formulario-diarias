@@ -33,6 +33,7 @@ import { StepBancarios } from "./StepBancarios";
 import { StepDeslocamento } from "./StepDeslocamento";
 import { Review } from "./Review";
 import { generateFichaPdf } from "@/lib/pdf-generator";
+import { PdfCanvasPreview } from "./PdfCanvasPreview";
 import { cn } from "@/lib/utils";
 import govLogoAsset from "@/assets/gov.webp.asset.json";
 
@@ -336,26 +337,33 @@ export function Wizard() {
   const handleDownload = () => {
     if (!pdfBlobRef.current) return;
     const v = getValues();
-    const slug = (s: string) =>
+    // Normaliza um token: remove acentos, remove chars inválidos p/ nomes de
+    // arquivo (Windows/Linux/macOS), colapsa espaços e substitui por "_".
+    const norm = (s: string) =>
       (s ?? "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/[^\p{L}\p{N}\s._-]+/gu, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\s/g, "_");
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, "0");
     const mm = String(today.getMonth() + 1).padStart(2, "0");
     const aaaa = today.getFullYear();
-    const filename = [
-      `${aaaa}-${mm}-${dd}`,
-      slug(v.tematica),
-      slug(v.cargo),
-      slug(v.nomeCompleto),
-      slug(v.lotacaoOrigem),
-    ]
-      .filter(Boolean)
-      .join("-") + ".pdf";
+    const date = `${aaaa}-${mm}-${dd}`;
+    let evento = norm(v.tematica);
+    const nome = norm(v.nomeCompleto);
+    const build = () =>
+      [date, evento, nome].filter(Boolean).join("-") + ".pdf";
+    // Máx. 180 chars — reduz apenas o evento se necessário.
+    let filename = build();
+    if (filename.length > 180 && evento) {
+      const overflow = filename.length - 180;
+      evento = evento.slice(0, Math.max(1, evento.length - overflow)).replace(/_+$/, "");
+      filename = build();
+    }
     const url = URL.createObjectURL(pdfBlobRef.current);
     const a = document.createElement("a");
     a.href = url;
@@ -505,12 +513,22 @@ export function Wizard() {
                       </div>
                     )}
                     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                      <label className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs font-medium text-foreground">
+                      <label
+                        className={cn(
+                          "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium",
+                          theme === "gray"
+                            ? "border-black bg-black text-white"
+                            : "border-border bg-secondary/40 text-foreground",
+                        )}
+                      >
                         <input
                           type="checkbox"
                           checked={confirmed}
                           onChange={(e) => setConfirmed(e.target.checked)}
-                          className="h-4 w-4 accent-primary"
+                          className={cn(
+                            "h-4 w-4",
+                            theme === "gray" ? "accent-red-600" : "accent-primary",
+                          )}
                         />
                         Confirmo que todos os dados estão corretos
                       </label>
@@ -531,7 +549,7 @@ export function Wizard() {
                           </>
                         ) : (
                           <>
-                            <FileText className="h-4 w-4" /> Gerar Ficha em PDF
+                            <FileText className="h-4 w-4" /> Exportar Relatório PDF
                           </>
                         )}
                       </button>
@@ -542,7 +560,7 @@ export function Wizard() {
             </>
           ) : (
             <SuccessScreen
-              url={pdfUrl!}
+              blob={pdfBlobRef.current}
               onDownload={handleDownload}
               onPrint={handlePrint}
               onReset={handleReset}
@@ -557,13 +575,13 @@ export function Wizard() {
 }
 
 function SuccessScreen({
-  url,
+  blob,
   onDownload,
   onPrint,
   onReset,
   onBackToEdit,
 }: {
-  url: string;
+  blob: Blob | null;
   onDownload: () => void;
   onPrint: () => void;
   onReset: () => void;
@@ -588,7 +606,7 @@ function SuccessScreen({
       <div className="flex flex-wrap gap-3">
         <button
           onClick={onDownload}
-          className="btn-shine flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
+          className="btn-shine flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700"
         >
           <Download className="h-4 w-4" /> Baixar PDF
         </button>
@@ -638,11 +656,7 @@ function SuccessScreen({
       </div>
 
       <div className="glass-soft flex-1 overflow-hidden rounded-xl">
-        <iframe
-          title="Pré-visualização da ficha"
-          src={url}
-          className="h-[70vh] w-full border-0 bg-white"
-        />
+        {blob ? <PdfCanvasPreview blob={blob} /> : null}
       </div>
     </motion.div>
   );

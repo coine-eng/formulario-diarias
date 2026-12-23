@@ -97,7 +97,7 @@ export function Review({
       rows: [
         ["Banco", values.banco],
         ["Agência", `${values.agencia}${values.agenciaDv ? `-${values.agenciaDv}` : ""}`],
-        ["Conta corrente", `${values.contaCorrente}-${values.contaDv}`],
+        ["Conta corrente", values.contaDv ? `${values.contaCorrente}-${values.contaDv}` : values.contaCorrente],
         ["Tipo de operação", values.tipoOperacao],
       ],
     },
