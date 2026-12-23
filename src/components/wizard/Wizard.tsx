@@ -1,5 +1,5 @@
-import { useMemo, useState, useCallback, useRef } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -38,6 +38,111 @@ import govLogoAsset from "@/assets/gov.webp.asset.json";
 
 type Phase = "form" | "success";
 
+const DRAFT_STORAGE_KEY = "senasp-ficha-diarias-draft-v1";
+
+type StoredDraft = {
+  values: Partial<FormValues>;
+  currentIdx: number;
+  updatedAt: number;
+};
+
+const OPTIONAL_FIELDS = new Set<keyof FormValues>([
+  "nomePai",
+  "emailInstitucional",
+  "complemento",
+  "agenciaDv",
+  "tipoVinculo",
+]);
+
+function isFieldRequired(field: keyof FormValues, values: FormValues): boolean {
+  if (OPTIONAL_FIELDS.has(field)) return false;
+  if (field === "aeroportoEmbarque") return values.tipoDeslocamento === "AÉREO";
+  if (field === "tipoOperacao") return !!values.banco && values.banco.trim().startsWith("104");
+  if (field === "valorAuxAlimentacao") return values.recebeAuxAlimentacao === "SIM";
+  if (field === "valorAuxTransporte") return values.recebeAuxTransporte === "SIM";
+  return true;
+}
+
+function isFieldFilled(field: keyof FormValues, values: FormValues): boolean {
+  const v = values[field];
+  return v != null && String(v).trim().length > 0;
+}
+
+function sanitizeDraftValues(raw: unknown): FormValues {
+  const base: FormValues = {
+    ...defaultFormValues,
+    historicoAcademico: defaultFormValues.historicoAcademico.map((item) => ({ ...item })),
+  };
+  if (!raw || typeof raw !== "object") return base;
+  const src = raw as Record<string, unknown>;
+  const target = base as unknown as Record<string, unknown>;
+  for (const key of Object.keys(defaultFormValues) as (keyof FormValues)[]) {
+    if (key === "historicoAcademico") {
+      if (Array.isArray(src.historicoAcademico)) {
+        base.historicoAcademico = defaultFormValues.historicoAcademico.map((_, idx) => {
+          const item = src.historicoAcademico as unknown[];
+          const entry = item[idx];
+          if (!entry || typeof entry !== "object") {
+            return { curso: "", instituicao: "", anoConclusao: "" };
+          }
+          const rec = entry as Record<string, unknown>;
+          return {
+            curso: typeof rec.curso === "string" ? rec.curso : "",
+            instituicao: typeof rec.instituicao === "string" ? rec.instituicao : "",
+            anoConclusao: typeof rec.anoConclusao === "string" ? rec.anoConclusao : "",
+          };
+        });
+      }
+    } else if (typeof src[key] === "string") {
+      target[key] = src[key];
+    }
+  }
+  return base;
+}
+
+function readDraft(): { values: FormValues; currentIdx: number } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredDraft>;
+    if (!parsed || typeof parsed !== "object" || !parsed.values) return null;
+    const idx =
+      typeof parsed.currentIdx === "number" &&
+      Number.isInteger(parsed.currentIdx) &&
+      parsed.currentIdx >= 0 &&
+      parsed.currentIdx < STEPS.length
+        ? parsed.currentIdx
+        : 0;
+    return { values: sanitizeDraftValues(parsed.values), currentIdx: idx };
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(values: FormValues, currentIdx: number): void {
+  if (typeof window === "undefined") return;
+  try {
+    const payload: StoredDraft = {
+      values,
+      currentIdx,
+      updatedAt: Date.now(),
+    };
+    window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota or private browsing errors so the form never breaks
+  }
+}
+
+function clearDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function Wizard() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
@@ -47,40 +152,129 @@ export function Wizard() {
   const [theme, setTheme] = useState<"navy" | "gray">("navy");
   const [validationError, setValidationError] = useState<string | null>(null);
   const pdfBlobRef = useRef<Blob | null>(null);
+  const draftHydratedRef = useRef(false);
+  const lastSavedIdxRef = useRef<number>(0);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const currentIdxRef = useRef(currentIdx);
+  const phaseRef = useRef(phase);
+
+  currentIdxRef.current = currentIdx;
+  phaseRef.current = phase;
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
     defaultValues: defaultFormValues,
   });
-  const { trigger, getValues, reset } = methods;
+  const { trigger, getValues, reset, control, watch } = methods;
+
+  const watchedValues = useWatch({ control });
+  const currentValues = useMemo(
+    () => sanitizeDraftValues(watchedValues ?? defaultFormValues),
+    [watchedValues],
+  );
+
+  // Restore temporary tab-scoped draft after client hydration
+  useEffect(() => {
+    if (draftHydratedRef.current) return;
+    const draft = readDraft();
+    if (draft) {
+      reset(draft.values, { keepDefaultValues: false });
+      setCurrentIdx(draft.currentIdx);
+      currentIdxRef.current = draft.currentIdx;
+      lastSavedIdxRef.current = draft.currentIdx;
+    }
+    draftHydratedRef.current = true;
+  }, [reset]);
+
+  // Auto-save draft on any field change while editing
+  useEffect(() => {
+    const subscription = watch((vals) => {
+      if (!draftHydratedRef.current || phaseRef.current !== "form") return;
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      const snapshot = sanitizeDraftValues(vals);
+      saveTimerRef.current = setTimeout(() => {
+        writeDraft(snapshot, currentIdxRef.current);
+      }, 200);
+    });
+    return () => {
+      subscription.unsubscribe();
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [watch]);
+
+  // Save current step immediately on navigation and flush draft on reload/unload
+  useEffect(() => {
+    if (!draftHydratedRef.current || phase !== "form") return;
+    if (lastSavedIdxRef.current === currentIdx) return;
+    lastSavedIdxRef.current = currentIdx;
+    writeDraft(getValues(), currentIdx);
+  }, [currentIdx, phase, getValues]);
+
+  useEffect(() => {
+    const flush = () => {
+      if (!draftHydratedRef.current || phaseRef.current !== "form") return;
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      writeDraft(getValues(), currentIdxRef.current);
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [getValues]);
 
   const currentStep = STEPS[currentIdx];
   const isReview = currentStep.id === "revisao";
 
-  const completed = useMemo(() => {
-    const s = new Set<StepId>();
-    const errors = methods.formState.errors;
-    for (let i = 0; i < STEPS.length; i++) {
-      const step = STEPS[i];
-      if (step.fields.length === 0) continue;
-      const hasErr = step.fields.some((f) => (errors as Record<string, unknown>)[f]);
-      const values = getValues();
-      const filled = step.fields.every((f) => {
-        const v = values[f];
-        if (["emailInstitucional", "complemento", "aeroportoEmbarque", "agenciaDv"].includes(f as string)) {
-          return true;
-        }
-        return v != null && String(v).trim().length > 0;
-      });
-      if (!hasErr && filled && i < currentIdx) s.add(step.id);
-      if (!hasErr && filled) s.add(step.id);
+  const { completed, progress } = useMemo(() => {
+    const parseResult = formSchema.safeParse(currentValues);
+    const invalidFields = new Set<string>();
+    if (!parseResult.success) {
+      for (const issue of parseResult.error.issues) {
+        const key = issue.path[0];
+        if (typeof key === "string") invalidFields.add(key);
+      }
     }
-    return s;
-    // recompute on any change
-  }, [methods.formState, currentIdx, getValues]);
 
-  const progress = (completed.size / (STEPS.length - 1)) * 100;
+    const doneSteps = new Set<StepId>();
+    let totalRequired = 0;
+    let validRequired = 0;
+
+    for (const step of STEPS) {
+      if (step.fields.length === 0) continue;
+      let stepAllRequiredValid = true;
+      let stepHasInvalidOptional = false;
+
+      for (const field of step.fields) {
+        const required = isFieldRequired(field, currentValues);
+        const filled = isFieldFilled(field, currentValues);
+        const invalid = invalidFields.has(field as string);
+
+        if (required) {
+          totalRequired++;
+          if (filled && !invalid) {
+            validRequired++;
+          } else {
+            stepAllRequiredValid = false;
+          }
+        } else if (filled && invalid) {
+          stepHasInvalidOptional = true;
+        }
+      }
+
+      if (stepAllRequiredValid && !stepHasInvalidOptional) {
+        doneSteps.add(step.id);
+      }
+    }
+
+    const pct = totalRequired > 0 ? (validRequired / totalRequired) * 100 : 0;
+    return { completed: doneSteps, progress: pct };
+  }, [currentValues]);
 
   const goTo = useCallback((id: StepId) => {
     const idx = STEPS.findIndex((s) => s.id === id);
@@ -125,6 +319,11 @@ export function Wizard() {
       pdfBlobRef.current = blob;
       const url = URL.createObjectURL(blob);
       setPdfUrl(url);
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      clearDraft();
       setPhase("success");
     } catch (e) {
       console.error(e);
@@ -174,11 +373,19 @@ export function Wizard() {
   };
 
   const handleReset = () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    clearDraft();
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     pdfBlobRef.current = null;
     setPdfUrl(null);
+    setValidationError(null);
     reset(defaultFormValues);
     setCurrentIdx(0);
+    lastSavedIdxRef.current = 0;
+    currentIdxRef.current = 0;
     setConfirmed(false);
     setPhase("form");
   };
@@ -265,7 +472,7 @@ export function Wizard() {
                     {currentStep.id === "bancarios" && <StepBancarios />}
                     {currentStep.id === "deslocamento" && <StepDeslocamento />}
                     {currentStep.id === "revisao" && (
-                      <Review values={getValues()} onEdit={goTo} />
+                      <Review values={currentValues} onEdit={goTo} />
                     )}
                   </motion.div>
                 </AnimatePresence>

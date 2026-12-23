@@ -15,6 +15,10 @@ import { cn } from "@/lib/utils";
 
 type Municipio = { nome: string; uf: string };
 
+function normalizeText(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 let cache: Municipio[] | null = null;
 let inflight: Promise<Municipio[]> | null = null;
 
@@ -22,21 +26,26 @@ async function loadMunicipios(): Promise<Municipio[]> {
   if (cache) return cache;
   if (inflight) return inflight;
   inflight = (async () => {
-    const res = await fetch(
-      "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=nome",
-    );
-    if (!res.ok) throw new Error("Falha ao consultar IBGE");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data: any[] = await res.json();
-    const list: Municipio[] = data.map((m) => ({
-      nome: m.nome,
-      uf:
-        m?.microrregiao?.mesorregiao?.UF?.sigla ??
-        m?.["regiao-imediata"]?.["regiao-intermediaria"]?.UF?.sigla ??
-        "",
-    }));
-    cache = list;
-    return list;
+    try {
+      const res = await fetch(
+        "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=nome",
+      );
+      if (!res.ok) throw new Error("Falha ao consultar IBGE");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data: any[] = await res.json();
+      const list: Municipio[] = data.map((m) => ({
+        nome: m.nome,
+        uf:
+          m?.microrregiao?.mesorregiao?.UF?.sigla ??
+          m?.["regiao-imediata"]?.["regiao-intermediaria"]?.UF?.sigla ??
+          "",
+      }));
+      cache = list;
+      return list;
+    } catch (err) {
+      inflight = null;
+      throw err;
+    }
   })();
   return inflight;
 }
@@ -89,13 +98,21 @@ export function MunicipioSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items.slice(0, 200);
-    const norm = (s: string) =>
-      s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const nq = norm(q);
+    const nq = normalizeText(q);
     return items
-      .filter((m) => norm(m.nome).includes(nq) || norm(m.uf).includes(nq))
+      .filter((m) => normalizeText(m.nome).includes(nq) || normalizeText(m.uf).includes(nq))
       .slice(0, 200);
   }, [items, query]);
+
+  const trimmedQuery = query.trim();
+  const hasExactMatch = useMemo(() => {
+    if (!trimmedQuery) return true;
+    const nq = normalizeText(trimmedQuery);
+    return filtered.some((m) => {
+      const optionLabel = m.uf ? `${m.nome}/${m.uf}` : m.nome;
+      return normalizeText(optionLabel) === nq;
+    });
+  }, [filtered, trimmedQuery]);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -132,45 +149,58 @@ export function MunicipioSelect({
               onValueChange={setQuery}
             />
             <CommandList>
-              {!loading && filtered.length === 0 && query.trim() ? (
+              {trimmedQuery && !hasExactMatch && (
                 <CommandGroup>
                   <CommandItem
-                    value={query.trim()}
+                    value={`custom:${trimmedQuery}`}
                     onSelect={() => {
-                      onChange(query.trim());
+                      onChange(trimmedQuery);
                       setOpen(false);
                       setQuery("");
                     }}
                   >
-                    <Check className={cn("mr-2 h-4 w-4", value === query.trim() ? "opacity-100" : "opacity-0")} />
-                    <span className="truncate">Usar "<strong>{query.trim()}</strong>"</span>
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        value === trimmedQuery ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    <span className="truncate">
+                      Usar "<strong>{trimmedQuery}</strong>"
+                    </span>
                   </CommandItem>
                 </CommandGroup>
+              )}
+              {filtered.length === 0 ? (
+                <CommandEmpty>
+                  {loading ? "Carregando municípios…" : "Nenhum município encontrado."}
+                </CommandEmpty>
               ) : (
-                <>
-                  <CommandEmpty>
-                    {loading ? "Carregando municípios…" : "Nenhum município encontrado."}
-                  </CommandEmpty>
-                  <CommandGroup>
-                    {filtered.map((m) => {
-                      const label = `${m.nome}/${m.uf}`;
-                      const selected = value === label;
-                      return (
-                        <CommandItem
-                          key={label}
-                          value={label}
-                          onSelect={() => {
-                            onChange(label);
-                            setOpen(false);
-                          }}
-                        >
-                          <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
-                          <span className="truncate">{label}</span>
-                        </CommandItem>
-                      );
-                    })}
-                  </CommandGroup>
-                </>
+                <CommandGroup>
+                  {filtered.map((m) => {
+                    const optionLabel = m.uf ? `${m.nome}/${m.uf}` : m.nome;
+                    const selected = value === optionLabel;
+                    return (
+                      <CommandItem
+                        key={optionLabel}
+                        value={optionLabel}
+                        onSelect={() => {
+                          onChange(optionLabel);
+                          setOpen(false);
+                          setQuery("");
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            selected ? "opacity-100" : "opacity-0",
+                          )}
+                        />
+                        <span className="truncate">{optionLabel}</span>
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
               )}
             </CommandList>
           </Command>

@@ -97,6 +97,7 @@ export function AeroportoSelect({ label, value, onChange, required, disabled, er
                           onSelect={() => {
                             onChange(label);
                             setOpen(false);
+                            setQuery("");
                           }}
                         >
                           <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />

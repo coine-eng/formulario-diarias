@@ -1,10 +1,10 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { FormField } from "./FormField";
 import { MunicipioSelect } from "./MunicipioSelect";
 import { maskCEP } from "@/lib/masks";
-import type { FormValues } from "@/lib/form-schema";
+import { cleanDigits, type FormValues } from "@/lib/form-schema";
 
 export function StepFuncionais() {
   const { register, control, setValue, watch, formState: { errors } } =
@@ -12,37 +12,81 @@ export function StepFuncionais() {
   const [cepLoading, setCepLoading] = useState(false);
   const [cepError, setCepError] = useState<string | null>(null);
   const lastFetchedRef = useRef<string>("");
+  const inFlightDigitsRef = useRef<string>("");
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const lookupCep = async (raw: string) => {
-    const digits = raw.replace(/\D/g, "");
+    const digits = cleanDigits(raw);
     if (digits.length !== 8) return;
-    if (lastFetchedRef.current === digits || cepLoading) return;
-    lastFetchedRef.current = digits;
+    if (lastFetchedRef.current === digits || inFlightDigitsRef.current === digits) return;
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const requestId = ++requestIdRef.current;
+    inFlightDigitsRef.current = digits;
+
     setCepError(null);
     setCepLoading(true);
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
       const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, {
         signal: controller.signal,
       });
-      clearTimeout(timeout);
       if (!res.ok) throw new Error("Falha na consulta");
-      const data = await res.json();
-      if (data?.erro) {
+      const data: unknown = await res.json();
+      if (requestId !== requestIdRef.current) return;
+      if (!data || typeof data !== "object") {
+        throw new Error("Resposta inválida");
+      }
+      const addr = data as {
+        erro?: boolean | string;
+        logradouro?: string;
+        bairro?: string;
+        localidade?: string;
+        uf?: string;
+      };
+      if (addr.erro === true || addr.erro === "true") {
+        lastFetchedRef.current = digits;
         setCepError("CEP não localizado. Preencha o endereço manualmente.");
         return;
       }
-      if (data.logradouro)
-        setValue("rua", data.logradouro, { shouldValidate: true });
-      if (data.bairro)
-        setValue("bairro", data.bairro, { shouldValidate: true });
-      if (data.localidade && data.uf)
-        setValue("cidadeUf", `${data.localidade}/${data.uf}`, { shouldValidate: true });
+      lastFetchedRef.current = digits;
+      if (typeof addr.logradouro === "string" && addr.logradouro.trim()) {
+        setValue("rua", addr.logradouro, { shouldValidate: true, shouldDirty: true });
+      }
+      if (typeof addr.bairro === "string" && addr.bairro.trim()) {
+        setValue("bairro", addr.bairro, { shouldValidate: true, shouldDirty: true });
+      }
+      if (
+        typeof addr.localidade === "string" &&
+        addr.localidade.trim() &&
+        typeof addr.uf === "string" &&
+        addr.uf.trim()
+      ) {
+        setValue("cidadeUf", `${addr.localidade}/${addr.uf}`, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }
     } catch {
+      if (requestId !== requestIdRef.current) return;
+      lastFetchedRef.current = "";
       setCepError("Não foi possível consultar o CEP. Preencha manualmente.");
     } finally {
-      setCepLoading(false);
+      clearTimeout(timeout);
+      if (requestId === requestIdRef.current) {
+        inFlightDigitsRef.current = "";
+        setCepLoading(false);
+      }
     }
   };
 
@@ -106,13 +150,48 @@ export function StepFuncionais() {
                 required
                 placeholder="00000-000"
                 inputMode="numeric"
-                value={watch("cep")}
+                value={watch("cep") ?? ""}
                 onChange={(e) => {
-                  const masked = maskCEP(e.target.value);
-                  setValue("cep", masked, { shouldValidate: true });
-                  const digits = masked.replace(/\D/g, "");
-                  if (digits.length === 8) void lookupCep(masked);
-                  if (digits.length < 8) lastFetchedRef.current = "";
+                  const input = e.target;
+                  const rawVal = input.value;
+                  const selStart = input.selectionStart ?? rawVal.length;
+                  const digitsBeforeCursor = rawVal
+                    .slice(0, selStart)
+                    .replace(/\D/g, "").length;
+                  const masked = maskCEP(rawVal);
+                  setValue("cep", masked, { shouldValidate: true, shouldDirty: true });
+                  const digits = cleanDigits(masked);
+                  if (digits.length === 8) {
+                    void lookupCep(masked);
+                  } else {
+                    requestIdRef.current += 1;
+                    abortControllerRef.current?.abort();
+                    inFlightDigitsRef.current = "";
+                    lastFetchedRef.current = "";
+                    setCepLoading(false);
+                    setCepError(null);
+                  }
+                  if (typeof window !== "undefined") {
+                    window.requestAnimationFrame(() => {
+                      if (document.activeElement !== input) return;
+                      if (digitsBeforeCursor === 0) {
+                        input.setSelectionRange(0, 0);
+                        return;
+                      }
+                      let seen = 0;
+                      let pos = masked.length;
+                      for (let i = 0; i < masked.length; i++) {
+                        if (/\d/.test(masked[i])) {
+                          seen++;
+                          if (seen === digitsBeforeCursor) {
+                            pos = i + 1;
+                            break;
+                          }
+                        }
+                      }
+                      input.setSelectionRange(pos, pos);
+                    });
+                  }
                 }}
                 onBlur={(e) => void lookupCep(e.target.value)}
                 error={errors.cep?.message}

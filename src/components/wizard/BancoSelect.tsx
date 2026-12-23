@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown, Info } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -14,6 +14,10 @@ import { Label } from "@/components/ui/label";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { bancosBrasil } from "@/lib/bancos-brasil";
+
+function normalizeText(text: string) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
 
 type Props = {
   label: string;
@@ -33,6 +37,14 @@ export function BancoSelect({
   placeholder = "Pesquise por código ou nome do banco",
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const filteredBanks = useMemo(() => {
+    const normalizedQuery = normalizeText(query.trim());
+    if (!normalizedQuery) return bancosBrasil;
+    return bancosBrasil.filter((bank) =>
+      normalizeText(`${bank.codigo} ${bank.nome}`).includes(normalizedQuery),
+    );
+  }, [query]);
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -60,12 +72,18 @@ export function BancoSelect({
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-            <Command>
-              <CommandInput placeholder="Buscar banco (código ou nome)…" />
+            <Command shouldFilter={false}>
+              <CommandInput
+                placeholder="Buscar banco (código ou nome)…"
+                value={query}
+                onValueChange={setQuery}
+              />
               <CommandList>
-                <CommandEmpty>Nenhum banco encontrado.</CommandEmpty>
+                {filteredBanks.length === 0 ? (
+                  <CommandEmpty>Nenhum banco encontrado.</CommandEmpty>
+                ) : null}
                 <CommandGroup>
-                  {bancosBrasil.map((b) => {
+                  {filteredBanks.map((b) => {
                     const label = `${b.codigo} – ${b.nome}`;
                     const selected = value === label;
                     return (
@@ -75,6 +93,7 @@ export function BancoSelect({
                         onSelect={() => {
                           onChange(label);
                           setOpen(false);
+                          setQuery("");
                         }}
                       >
                         <Check

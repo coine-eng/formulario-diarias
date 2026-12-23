@@ -56,10 +56,38 @@ export function StepPessoais() {
           required
           placeholder="000.00000.00-0"
           inputMode="numeric"
-          value={watch("pisPasep")}
-          onChange={(e) =>
-            setValue("pisPasep", maskPIS(e.target.value), { shouldValidate: true })
-          }
+          value={watch("pisPasep") ?? ""}
+          onChange={(e) => {
+            const input = e.target;
+            const rawVal = input.value;
+            const selStart = input.selectionStart ?? rawVal.length;
+            const digitsBeforeCursor = rawVal
+              .slice(0, selStart)
+              .replace(/\D/g, "").length;
+            const masked = maskPIS(rawVal);
+            setValue("pisPasep", masked, { shouldValidate: true, shouldDirty: true });
+            if (typeof window !== "undefined") {
+              window.requestAnimationFrame(() => {
+                if (document.activeElement !== input) return;
+                if (digitsBeforeCursor === 0) {
+                  input.setSelectionRange(0, 0);
+                  return;
+                }
+                let seen = 0;
+                let pos = masked.length;
+                for (let i = 0; i < masked.length; i++) {
+                  if (/\d/.test(masked[i])) {
+                    seen++;
+                    if (seen === digitsBeforeCursor) {
+                      pos = i + 1;
+                      break;
+                    }
+                  }
+                }
+                input.setSelectionRange(pos, pos);
+              });
+            }
+          }}
           error={errors.pisPasep?.message}
         />
       </div>
@@ -91,7 +119,7 @@ export function StepPessoais() {
             control={control}
             name="rgUf"
             render={({ field }) => (
-              <Select value={field.value || undefined} onValueChange={field.onChange}>
+              <Select value={field.value ?? ""} onValueChange={field.onChange}>
                 <SelectTrigger className="h-11 rounded-lg border-input bg-input/40">
                   <SelectValue placeholder="UF" />
                 </SelectTrigger>

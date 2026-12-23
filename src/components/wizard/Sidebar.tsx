@@ -49,7 +49,7 @@ export function Sidebar({ currentId, completed, progress, onNavigate }: Props) {
           />
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {completed.size} de {STEPS.length} etapas concluídas
+          {completed.size} de {STEPS.length - 1} etapas concluídas
         </p>
       </div>
 
@@ -101,8 +101,9 @@ export function Sidebar({ currentId, completed, progress, onNavigate }: Props) {
       </nav>
 
       <p className="mt-auto rounded-lg border border-border/50 bg-muted/30 p-3 text-[11px] leading-relaxed text-muted-foreground">
-        🔒 Em conformidade com a LGPD, nenhum dado é armazenado. Todas as informações
-        existem apenas nesta sessão do navegador.
+        🔒 Em conformidade com a LGPD, nenhum dado é enviado para servidores. Um rascunho
+        temporário é mantido apenas nesta aba durante o preenchimento e descartado ao
+        concluir ou iniciar uma nova ficha.
       </p>
     </aside>
   );

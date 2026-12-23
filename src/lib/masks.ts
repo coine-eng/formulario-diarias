@@ -27,10 +27,10 @@ export function maskCEP(v: string) {
 
 export function maskPIS(v: string) {
   const d = cleanDigits(v).slice(0, 11);
-  return d
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{5})(\d)/, "$1.$2")
-    .replace(/(\d{2})(\d)/, "$1-$2");
+  if (d.length <= 3) return d;
+  if (d.length <= 8) return `${d.slice(0, 3)}.${d.slice(3)}`;
+  if (d.length <= 10) return `${d.slice(0, 3)}.${d.slice(3, 8)}.${d.slice(8)}`;
+  return `${d.slice(0, 3)}.${d.slice(3, 8)}.${d.slice(8, 10)}-${d.slice(10)}`;
 }
 
 export function maskMoneyBRL(v: string) {

@@ -22,6 +22,21 @@ export function isValidCPF(cpf: string) {
   return d2 === parseInt(s[10]);
 }
 
+export function isValidPIS(pis: string) {
+  const s = cleanDigits(pis);
+  if (s.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(s)) return false;
+
+  const weights = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const sum = weights.reduce(
+    (total, weight, index) => total + parseInt(s[index]) * weight,
+    0,
+  );
+  const remainder = sum % 11;
+  const digit = remainder < 2 ? 0 : 11 - remainder;
+  return digit === parseInt(s[10]);
+}
+
 const nomeSchema = z
   .string()
   .trim()
@@ -110,7 +125,7 @@ export const formSchema = z.object({
     .string()
     .trim()
     .min(1, "Informe o PIS/PASEP")
-    .refine((v) => cleanDigits(v).length >= 10, "PIS/PASEP inválido"),
+    .refine((v) => isValidPIS(v), "PIS/PASEP inválido"),
   estadoCivil: z.enum(estadoCivilValues, { message: "Selecione o estado civil" }),
   rgNumero: requiredStr("Informe o número do RG", 20),
   rgOrgao: requiredStr("Informe o órgão expedidor", 20),
@@ -166,7 +181,7 @@ export const formSchema = z.object({
   emailInstitucional: z
     .string()
     .trim()
-    .max(120)
+    .max(120, "Máximo de 120 caracteres")
     .refine(
       (v) => v.length === 0 || z.string().email().safeParse(v).success,
       "E-mail inválido",

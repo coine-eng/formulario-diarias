@@ -30,7 +30,7 @@ export function StepAcademicos() {
             name="escolaridade"
             render={({ field }) => (
               <Select
-                value={field.value || undefined}
+                value={field.value ?? ""}
                 onValueChange={(v) => field.onChange(v)}
               >
                 <SelectTrigger className="h-11 rounded-lg border-input bg-input/40">
