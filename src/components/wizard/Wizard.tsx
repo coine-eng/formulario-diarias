@@ -104,7 +104,7 @@ function sanitizeDraftValues(raw: unknown): FormValues {
 function readDraft(): { values: FormValues; currentIdx: number } | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredDraft>;
     if (!parsed || typeof parsed !== "object" || !parsed.values) return null;
@@ -129,7 +129,7 @@ function writeDraft(values: FormValues, currentIdx: number): void {
       currentIdx,
       updatedAt: Date.now(),
     };
-    window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or private browsing errors so the form never breaks
   }
@@ -138,7 +138,7 @@ function writeDraft(values: FormValues, currentIdx: number): void {
 function clearDraft(): void {
   if (typeof window === "undefined") return;
   try {
-    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    window.localStorage.removeItem(DRAFT_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }
